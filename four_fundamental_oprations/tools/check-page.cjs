@@ -18,6 +18,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 
 const template = read('src/index.template.html');
 const app = read('src/app.js');
+const race = read('src/race.js');
 const built = read('index.html');
 
 const failures = [];
@@ -35,6 +36,7 @@ for (const m of template.matchAll(/\sid="([^"]+)"/g)) templateIds.add(m[1]);
 const referencedIds = new Set();
 for (const m of app.matchAll(/getElementById\('([^']+)'\)/g)) referencedIds.add(m[1]);
 for (const m of app.matchAll(/\$\('([^']+)'\)/g)) referencedIds.add(m[1]);
+for (const m of template.matchAll(/\saria-labelledby="([^"]+)"/g)) referencedIds.add(m[1]);
 
 for (const id of referencedIds) {
   check(templateIds.has(id), `app.js 引用的 id「${id}」应存在于模板中`);
@@ -52,12 +54,23 @@ check(/id="types"/.test(template) && /type="checkbox" value="arith"/.test(templa
 // 4) 构建产物
 check(!/@inject:/.test(built), 'index.html 中不应残留注入标记');
 check(built.includes('四则运算出题引擎'), 'index.html 应内联引擎脚本');
+check(built.includes('固定题量限时竞速'), 'index.html 应内联竞速逻辑');
 check(built.includes('出题工作台界面层'), 'index.html 应内联界面脚本');
-check((built.match(/<script/g) || []).length === 2, 'index.html 应只有 2 个内联 script 块');
+check((built.match(/<script/g) || []).length === 3, 'index.html 应只有 3 个内联 script 块');
 check((built.match(/<style/g) || []).length === 1, 'index.html 应只有 1 个内联 style 块');
 check(!/<script[^>]+src=/.test(built), 'index.html 不应引用外部脚本（零依赖）');
 check(!/<link[^>]+href=/.test(built), 'index.html 不应引用外部样式（零依赖）');
 check(!/https?:\/\//.test(built), 'index.html 不应包含外部网络地址');
+check(/id="race-start"/.test(template) && /id="race-answer-submit"/.test(template),
+  '竞速界面应提供开赛和答题控件');
+check(/id="quiz-mode-select"[\s\S]*id="quiz-mode-self"[\s\S]*id="quiz-mode-race"[\s\S]*id="quiz-setup" hidden/.test(template),
+  '应先选择自测或对抗模式，再进入自测时长设置');
+check(/id="race-result-actions"[\s\S]*?<\/div>\s*<\/section>\s*<p class="quiz-result"/.test(template),
+  '竞速界面应在自测提交控件之前正确闭合');
+check(['做题龟', '做题龙', '做题神'].every((name) => template.includes(name)),
+  '竞速界面应提供三种对手难度');
+check(['turtle', 'dragon', 'god'].every((difficulty) => race.includes(difficulty)),
+  '竞速逻辑应支持三种对手难度');
 
 // 5) 预留接口是否齐备
 ['print', 'quiz', 'batch'].forEach((key) => {

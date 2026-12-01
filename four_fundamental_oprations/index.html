@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四则运算出题工作台 · 二年级</title>
-<meta name="description" content="小学二年级四则运算出题工作台：100 以内加减 + 表内乘除，可复现种子、同套去重。打印 / 自测 / 批量为预留接口。">
+<meta name="description" content="小学二年级四则运算出题工作台：100 以内加减 + 表内乘除，可复现种子、同套去重，支持在线限时自测。">
 <style>
 /* 出题工作台样式 v0.1.0 —— 无外部依赖（不使用 CDN 字体 / 框架） */
 
 :root {
-  --bg: #f4f6fa;
-  --card: #ffffff;
-  --ink: #1f2733;
-  --ink-2: #344256;
-  --muted: #6b7787;
-  --line: #e3e8ef;
-  --line-soft: #f1f4f9;
-  --brand: #2f6df6;
-  --brand-ink: #1b4fd1;
-  --warn: #a2691a;
-  --warn-bg: #fdf6e4;
-  --warn-line: #f0dfae;
-  --ok: #1e874b;
-  --ok-bg: #eef8f2;
-  --ok-line: #bfe4cd;
+  --bg: #fff8ef;
+  --card: #fffefa;
+  --ink: #303044;
+  --ink-2: #48465d;
+  --muted: #777487;
+  --line: #f0e2d3;
+  --line-soft: #f7eee5;
+  --brand: #bd432f;
+  --brand-ink: #96331f;
+  --warn: #86571b;
+  --warn-bg: #fff5d9;
+  --warn-line: #f1dda5;
+  --ok: #24744a;
+  --ok-bg: #eaf7ed;
+  --ok-line: #c5e5ca;
 }
 
 * { box-sizing: border-box; }
@@ -31,7 +31,10 @@
 html, body { margin: 0; padding: 0; }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse at 8% 2%, rgba(255, 215, 164, .42), transparent 28rem),
+    radial-gradient(ellipse at 94% 18%, rgba(255, 208, 216, .34), transparent 30rem),
+    var(--bg);
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
   font-size: 14px;
@@ -388,6 +391,72 @@ body {
 .toast--error { background: #9b2c2c; }
 .toast--ok { background: #17603a; }
 
+/* ------------------------------- 在线自测 ------------------------------- */
+.quiz-dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88vh, 900px);
+  padding: 22px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 24px 70px rgba(16, 24, 40, .25);
+}
+
+.quiz-dialog::backdrop { background: rgba(25, 35, 50, .48); }
+.quiz-dialog[open] { display: flex; flex-direction: column; gap: 14px; }
+.quiz-dialog [hidden] { display: none !important; }
+.quiz-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.quiz-dialog__head h2 { margin: 0; font-size: 19px; }
+.quiz-setup { display: flex; align-items: flex-end; gap: 10px; }
+.quiz-setup .field { width: min(220px, 55%); }
+.quiz-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.quiz-status strong { color: var(--brand-ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+.quiz-status span { color: var(--muted); font-size: 13px; }
+.quiz-questions {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  overflow: auto;
+  max-height: min(42vh, 360px);
+  padding: 2px;
+}
+.quiz-question {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.quiz-question__text { overflow-wrap: anywhere; font-size: 15px; font-variant-numeric: tabular-nums; }
+.quiz-question__answer {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 9px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  appearance: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.quiz-question__answer:focus { outline: 2px solid rgba(47, 109, 246, .35); border-color: var(--brand); }
+.quiz-question__answer--correct { background: var(--ok-bg); border-color: var(--ok-line); }
+.quiz-question__answer--incorrect { background: #fdecec; border-color: #f3c2c2; }
+.quiz-question__feedback { color: var(--muted); font-size: 12px; }
+.quiz-question__feedback--correct { color: var(--ok); }
+.quiz-question__feedback--incorrect { color: #9b2c2c; }
+.quiz-result { margin: 0; padding: 10px 12px; color: var(--ink-2); background: #fff; border-radius: 9px; }
+.quiz-dialog__actions { display: flex; flex: 0 0 auto; gap: 8px; }
+.quiz-history { flex: 0 0 auto; border-top: 1px solid var(--line); padding-top: 12px; }
+.quiz-history h3 { margin: 0 0 6px; color: var(--ink-2); font-size: 13px; }
+.quiz-history ol { display: grid; gap: 4px; max-height: 100px; overflow: auto; margin: 0; padding-left: 22px; color: var(--muted); font-size: 12px; }
+.quiz-history__empty { list-style: none; margin-left: -22px; }
+
 /* ------------------------------ 接口说明 ------------------------------ */
 .contracts { font-size: 12.5px; color: var(--muted); }
 .contracts summary { cursor: pointer; color: var(--ink-2); font-weight: 600; }
@@ -404,23 +473,504 @@ body {
   border-radius: 9px;
 }
 
+/* ------------------------------ 童趣课堂主题 ------------------------------ */
+.brand { gap: 14px; }
+
+.brand__mark {
+  width: 52px;
+  height: 52px;
+  border: 3px solid #fffefa;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #f8ae43, #ec7654);
+  box-shadow: 0 5px 0 #e9c69e, 0 8px 18px rgba(184, 104, 56, .18);
+  transform: rotate(-4deg);
+}
+
+.brand h1 { color: #39364e; font-size: 21px; }
+.brand__sub { margin-top: 3px; }
+
+.tag {
+  border-color: #efdfcb;
+  background: rgba(255, 254, 250, .88);
+}
+
+.workspace { gap: 18px; }
+
+.card {
+  border-color: #f0e0cf;
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 8px 24px rgba(112, 80, 48, .07);
+}
+
+.card__title {
+  color: #39364e;
+  font-size: 15px;
+  letter-spacing: .02em;
+}
+
+.panel .card__title::before,
+.stage .card__title::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin: 0 9px 1px 0;
+  border-radius: 50%;
+  background: #f4a64b;
+  box-shadow: 0 0 0 4px #fff0d6;
+  vertical-align: middle;
+}
+
+.stage .card__title::before {
+  background: #78b98b;
+  box-shadow: 0 0 0 4px #e8f5e8;
+}
+
+.field__label { color: #48465d; }
+
+.field input[type="number"],
+.field select {
+  min-height: 42px;
+  border-color: #eadbca;
+  border-radius: 12px;
+  background-color: #fffefa;
+}
+
+.field input[type="number"]:focus,
+.field select:focus {
+  border-color: #d77b52;
+  box-shadow: 0 0 0 3px rgba(232, 153, 94, .2);
+}
+
+.check {
+  min-height: 40px;
+  border-color: #eddfd0;
+  border-radius: 12px;
+  background: #fffaf3;
+}
+
+.check:hover {
+  border-color: #e7b77d;
+  background: #fff4e5;
+}
+
+.check input { accent-color: #c6553c; }
+
+.btn {
+  min-height: 42px;
+  border-color: #eadbca;
+  border-radius: 13px;
+  transition: background .15s, border-color .15s, box-shadow .15s, transform .08s;
+}
+
+.btn:hover {
+  background: #fff5e9;
+  border-color: #e3bc91;
+}
+
+.btn:active { transform: translateY(2px); }
+.btn:focus-visible { outline-color: rgba(189, 67, 47, .55); }
+
+.btn--primary {
+  background: #bd432f;
+  border-color: #bd432f;
+  box-shadow: 0 3px 0 #96331f;
+}
+
+.btn--primary:hover {
+  background: #a83b29;
+  border-color: #a83b29;
+}
+
+.btn--primary:active { box-shadow: 0 1px 0 #96331f; }
+
+.btn--ghost { min-height: 38px; }
+
+.paper {
+  border-color: #e6c9a7;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffefa, #fffdf8);
+}
+
+.paper__title { color: #48465d; }
+
+.paper__grid { gap: 9px 14px; }
+
+.q {
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid #f1e7db;
+  border-radius: 12px;
+  background: #fffefa;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+
+.q:hover {
+  border-color: #edc990;
+  background: #fff8ec;
+  transform: translateY(-1px);
+}
+
+.q__no {
+  min-width: 24px;
+  color: #a47755;
+  font-weight: 600;
+}
+
+.q .op, .q .eq { color: #665c6c; }
+.q .paren { color: #b69579; }
+
+.blank { border-color: #d6aa72; }
+
+.metric {
+  border-color: #eee0d1;
+  border-radius: 10px;
+  background: #fffaf3;
+}
+
+.metric--ok { background: var(--ok-bg); border-color: var(--ok-line); }
+.metric--bad { background: #fff0eb; border-color: #efc7b9; }
+
+.actionbar {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: rgba(255, 250, 243, .96);
+  border-color: #efdfce;
+  box-shadow: 0 -5px 20px rgba(112, 80, 48, .05);
+}
+
+.toast { border-radius: 14px; }
+.toast--warn { background: #86571b; }
+.toast--ok { background: #24744a; }
+
+.quiz-dialog {
+  border-color: #f0dfce;
+  border-radius: 22px;
+}
+
+.quiz-dialog__head h2 { color: #39364e; }
+
+.quiz-question {
+  border-color: #efe1d2;
+  border-radius: 13px;
+  background: #fffefa;
+}
+
+.quiz-question__answer {
+  min-height: 40px;
+  border-color: #eadbca;
+  border-radius: 10px;
+}
+
+.quiz-question__answer:focus {
+  outline: 2px solid rgba(189, 67, 47, .25);
+  border-color: #bd432f;
+}
+
+.quiz-result {
+  border: 1px solid #f0e1d2;
+  border-radius: 12px;
+  background: #fffefa;
+}
+
+.quiz-mode-select {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quiz-mode-card {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+  min-height: 174px;
+  padding: 16px;
+  color: #48465d;
+  border: 1px solid #e8dfd3;
+  border-radius: 17px;
+  background: #fffefa;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+}
+
+.quiz-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: #dfb985;
+  box-shadow: 0 7px 18px rgba(112, 80, 48, .1);
+}
+
+.quiz-mode-card:focus-visible {
+  outline: 3px solid rgba(189, 67, 47, .35);
+  outline-offset: 2px;
+}
+
+.quiz-mode-card--practice { background: linear-gradient(145deg, #f3f8ff, #fffefa); }
+.quiz-mode-card--race { background: linear-gradient(145deg, #fff3e5, #fffefa); }
+.quiz-mode-card__icon { font-size: 27px; line-height: 1.2; }
+.quiz-mode-card > strong { color: #39364e; font-size: 16px; }
+.quiz-mode-card > span:not(.quiz-mode-card__icon):not(.quiz-mode-card__action) { font-size: 13px; }
+.quiz-mode-card > small { color: var(--muted); font-size: 11.5px; }
+.quiz-mode-card__action { align-self: end; margin-top: 6px; color: #a84732; font-size: 12px; font-weight: 700; }
+
+.quiz-setup { flex-wrap: wrap; align-items: flex-end; }
+.quiz-setup .btn { flex: 1 1 150px; }
+
+.race-setup {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #f0dfce;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #fffefa, #fff6ea);
+}
+
+.race-setup h3 {
+  margin: 0 0 4px;
+  color: #39364e;
+  font-size: 19px;
+}
+
+.race-setup .hint { font-size: 13px; }
+
+.race-difficulties {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.race-difficulties legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.race-difficulty {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: 78px;
+  padding: 10px;
+  border: 1px solid #eddfd0;
+  border-radius: 14px;
+  background: #fffefa;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, transform .15s;
+}
+
+.race-difficulty:has(input:checked) {
+  border-color: #df9b5b;
+  background: #fff1dc;
+  box-shadow: 0 0 0 2px rgba(223, 155, 91, .16);
+}
+
+.race-difficulty input {
+  grid-column: 1 / -1;
+  margin: 0;
+  accent-color: #bd432f;
+}
+
+.race-difficulty__mascot { font-size: 25px; }
+.race-difficulty__copy { display: grid; gap: 2px; min-width: 0; }
+.race-difficulty__copy strong { color: #39364e; font-size: 13px; }
+.race-difficulty__copy small { color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+.race-rules {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px;
+  color: var(--muted);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .72);
+  font-size: 13px;
+}
+
+.race-rules strong { color: #48465d; }
+.race-setup__actions, .race-result__actions { display: flex; gap: 9px; flex-wrap: wrap; }
+
+.race-arena {
+  display: grid;
+  gap: 14px;
+  max-height: 62vh;
+  overflow: auto;
+  padding: 2px;
+}
+
+.race-clock {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #725b49;
+  font-size: 13px;
+}
+
+.race-clock strong {
+  min-width: 84px;
+  padding: 5px 12px;
+  color: #a83b29;
+  border-radius: 999px;
+  background: #fff0e8;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.race-scoreboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+}
+
+.race-contestant {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 12px 9px;
+  border: 1px solid #efdfce;
+  border-radius: 16px;
+  background: #fffefa;
+}
+
+.race-contestant--player { background: #f0f7ff; border-color: #dce8f8; }
+.race-contestant--bot { background: #fff5e8; border-color: #f2dfc5; }
+.race-contestant__avatar { font-size: 27px; line-height: 1.2; }
+.race-contestant strong { color: #39364e; font-size: 14px; }
+.race-contestant > span:last-child { color: var(--muted); font-size: 11px; }
+
+.race-contestant progress {
+  width: 100%;
+  height: 9px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #e9e4dc;
+}
+
+.race-contestant progress::-webkit-progress-bar { background: #e9e4dc; border-radius: 999px; }
+.race-contestant--player progress::-webkit-progress-value { background: #6695df; border-radius: 999px; }
+.race-contestant--bot progress::-webkit-progress-value { background: #e99a4e; border-radius: 999px; }
+.race-contestant--player progress::-moz-progress-bar { background: #6695df; border-radius: 999px; }
+.race-contestant--bot progress::-moz-progress-bar { background: #e99a4e; border-radius: 999px; }
+
+.race-vs {
+  color: #bf7654;
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 800;
+}
+
+.race-live {
+  margin: 0;
+  padding: 8px 11px;
+  color: #66583f;
+  border-radius: 11px;
+  background: #fff4dc;
+  font-size: 12px;
+  text-align: center;
+}
+
+.race-question {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px dashed #e6c9a7;
+  border-radius: 17px;
+  background: #fffefa;
+}
+
+.race-question__number { color: #9c704f; font-size: 12px; font-weight: 700; }
+
+.race-question__expression {
+  color: #39364e;
+  font-size: clamp(24px, 6vw, 36px);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.race-question > .field { width: min(100%, 340px); }
+
+.race-answer-row { display: flex; gap: 8px; }
+
+.race-answer-row input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid #eadbca;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.race-answer-row input:focus {
+  outline: 2px solid rgba(189, 67, 47, .24);
+  border-color: #bd432f;
+}
+
+.race-answer-feedback { min-height: 18px; color: var(--ok); font-size: 12px; }
+.race-answer-feedback--wrong { color: #a83b29; }
+
+.race-result {
+  margin: 0;
+  padding: 15px;
+  border: 1px solid #efe1d2;
+  border-radius: 14px;
+  background: #fffefa;
+  color: #48465d;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.race-result--player { color: #24653f; background: #eff8ed; border-color: #c5e5ca; }
+.race-result--bot { color: #a33d2b; background: #fff0eb; border-color: #efc7b9; }
+.race-result--draw { color: #86571b; background: #fff5d9; border-color: #f1dda5; }
+
 /* ------------------------------- 响应式 ------------------------------- */
 @media (max-width: 940px) {
   .workspace { grid-template-columns: 1fr; }
   .panel { position: static; }
   .paper__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quiz-questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
   .shell { padding: 16px 14px 132px; }
   .paper__grid { grid-template-columns: 1fr; }
   .actionbar { padding: 10px 14px; }
+  .quiz-dialog { padding: 16px; }
+  .quiz-mode-select { grid-template-columns: 1fr; }
+  .quiz-mode-card { min-height: 142px; }
+  .race-setup { padding: 13px; }
+  .race-difficulties { grid-template-columns: 1fr; }
+  .race-difficulty { grid-template-columns: auto auto 1fr; min-height: 62px; }
+  .race-difficulty input { grid-column: auto; }
+  .race-scoreboard { gap: 5px; }
+  .race-contestant { padding: 10px 6px; }
+  .race-question { padding: 13px 10px; }
+  .quiz-questions { grid-template-columns: 1fr; }
+  .quiz-question { gap: 7px; }
 }
 
 /* 临时规则：正式 A4 分页与答案页属于「打印试卷」预留模块，此处只保证浏览器打印时
    不把工具栏打进去。实现打印模块后可替换本段。 */
 @media print {
-  .topbar__meta, .panel, .actionbar, .stage__tools, .hint, .toast, .contracts { display: none !important; }
+  .topbar__meta, .panel, .actionbar, .stage__tools, .hint, .toast, .contracts, .quiz-dialog { display: none !important; }
   body { background: #fff; }
   .shell { padding: 0; max-width: none; }
   .card { border: 0; box-shadow: none; padding: 0; }
@@ -442,7 +992,7 @@ body {
       </div>
     </div>
     <div class="topbar__meta">
-      <span class="tag tag--warn">打印 / 自测 / 批量：仅预留接口</span>
+      <span class="tag">在线自测：时长可自定义 · 成绩本机保存</span>
       <span class="tag" id="engine-version">引擎 —</span>
     </div>
   </header>
@@ -503,9 +1053,8 @@ body {
 
       <details class="contracts">
         <summary>预留接口说明</summary>
-        <pre>// 打印 / 自测 / 批量 只预留接口，均未实现
+        <pre>// 打印 / 批量仍为预留接口；在线自测已接入
 FQ.registerModule("print", { run(sheet) { /* A4 版式 + 答案页 */ } });
-FQ.registerModule("quiz",  { run(sheet) { /* 作答 / 判分 / 计时 */ } });
 FQ.registerModule("batch", { run(sheet) { /* N 套 + 打包导出 */ } });
 
 // sheet = { seed, params, questions, stats, warnings }
@@ -552,6 +1101,118 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
 </footer>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="quiz-dialog" id="quiz-dialog" aria-labelledby="quiz-title">
+  <div class="quiz-dialog__head">
+    <div>
+      <h2 id="quiz-title">选择练习模式</h2>
+      <p class="hint" id="quiz-subtitle">先选一种方式，再开始练习。</p>
+    </div>
+    <button class="btn btn--ghost" id="quiz-close" type="button" aria-label="关闭自测或比赛">关闭</button>
+  </div>
+  <div class="quiz-mode-select" id="quiz-mode-select">
+    <button class="quiz-mode-card quiz-mode-card--practice" id="quiz-mode-self" type="button">
+      <span class="quiz-mode-card__icon" aria-hidden="true">✏️</span>
+      <strong>在线自测</strong>
+      <span>按自己的节奏练习</span>
+      <small>进入后设置答题时长</small>
+      <span class="quiz-mode-card__action">选择自测 →</span>
+    </button>
+    <button class="quiz-mode-card quiz-mode-card--race" id="quiz-mode-race" type="button">
+      <span class="quiz-mode-card__icon" aria-hidden="true">⚔️</span>
+      <strong>小对手挑战</strong>
+      <span>和小对手同题竞速</span>
+      <small>进入后选择对手难度</small>
+      <span class="quiz-mode-card__action">开始挑战 →</span>
+    </button>
+  </div>
+  <div class="quiz-setup" id="quiz-setup" hidden>
+    <label class="field" for="quiz-duration">
+      <span class="field__label">自测时长 <em>（1–180 分钟）</em></span>
+      <input id="quiz-duration" type="number" min="1" max="180" step="1" value="5">
+    </label>
+    <button class="btn btn--primary" id="quiz-start" type="button">开始自测</button>
+    <button class="btn btn--ghost" id="quiz-setup-back" type="button">返回选择</button>
+  </div>
+  <div class="race-setup" id="race-setup" hidden aria-labelledby="race-setup-title">
+    <div>
+      <h3 id="race-setup-title">和小对手赛一场！</h3>
+      <p class="hint">双方做相同的 10 道题，2 分钟限时。答错要重试；小对手也会随机错题并订正。</p>
+    </div>
+    <fieldset class="race-difficulties">
+      <legend class="field__label">选择对手</legend>
+      <label class="race-difficulty">
+        <input type="radio" name="race-difficulty" value="turtle" checked>
+        <span class="race-difficulty__mascot" aria-hidden="true">🐢</span>
+        <span class="race-difficulty__copy"><strong>做题龟</strong><small>慢慢思考，适合热身</small></span>
+      </label>
+      <label class="race-difficulty">
+        <input type="radio" name="race-difficulty" value="dragon">
+        <span class="race-difficulty__mascot" aria-hidden="true">🐉</span>
+        <span class="race-difficulty__copy"><strong>做题龙</strong><small>速度适中，来场挑战</small></span>
+      </label>
+      <label class="race-difficulty">
+        <input type="radio" name="race-difficulty" value="god">
+        <span class="race-difficulty__mascot" aria-hidden="true">✨</span>
+        <span class="race-difficulty__copy"><strong>做题神</strong><small>火力全开，看看谁更快</small></span>
+      </label>
+    </fieldset>
+    <div class="race-rules"><strong>10 题</strong><span>·</span><strong>2 分钟</strong><span>·</span><span>答错需重答</span></div>
+    <div class="race-setup__actions">
+      <button class="btn btn--primary" id="race-start" type="button">开始比赛</button>
+      <button class="btn btn--ghost" id="race-back" type="button">返回选择</button>
+    </div>
+  </div>
+  <div class="quiz-status" id="quiz-status" hidden>
+    <strong id="quiz-timer" aria-live="off">05:00</strong>
+    <span id="quiz-progress" aria-live="polite">尚未作答</span>
+  </div>
+  <div class="quiz-questions" id="quiz-questions" hidden></div>
+  <section class="race-arena" id="race-arena" hidden aria-label="小对手竞速比赛">
+    <div class="race-clock"><span>⏱ 剩余时间</span><strong id="race-timer" aria-live="off">02:00</strong></div>
+    <div class="race-scoreboard">
+      <div class="race-contestant race-contestant--player">
+        <span class="race-contestant__avatar" aria-hidden="true">🧒</span>
+        <strong>你</strong>
+        <progress id="race-player-progress" max="10" value="0">0/10</progress>
+        <span id="race-player-count">0 / 10 题</span>
+      </div>
+      <span class="race-vs" aria-hidden="true">VS</span>
+      <div class="race-contestant race-contestant--bot">
+        <span class="race-contestant__avatar" id="race-bot-mascot" aria-hidden="true">🐢</span>
+        <strong id="race-bot-name">做题龟</strong>
+        <progress id="race-bot-progress" max="10" value="0">0/10</progress>
+        <span id="race-bot-count">0 / 10 题</span>
+      </div>
+    </div>
+    <p class="race-live" id="race-live" role="status" aria-live="polite">比赛即将开始！</p>
+    <div class="race-question" id="race-question">
+      <span class="race-question__number" id="race-question-number">第 1 / 10 题</span>
+      <strong class="race-question__expression" id="race-question-expression"></strong>
+      <label class="field">
+        <span class="field__label">你的答案</span>
+        <span class="race-answer-row">
+          <input id="race-answer" type="text" inputmode="numeric" autocomplete="off" aria-label="输入本题答案">
+          <button class="btn btn--primary" id="race-answer-submit" type="button">提交答案</button>
+        </span>
+      </label>
+      <span class="race-answer-feedback" id="race-answer-feedback" aria-live="polite"></span>
+    </div>
+    <p class="race-result" id="race-result" role="status" aria-live="polite" hidden></p>
+    <div class="race-result__actions" id="race-result-actions" hidden>
+      <button class="btn btn--primary" id="race-again" type="button">再比一局</button>
+    </div>
+  </section>
+  <p class="quiz-result" id="quiz-result" role="status" aria-live="polite" hidden></p>
+  <div class="quiz-dialog__actions">
+    <button class="btn btn--primary" id="quiz-submit" type="button" hidden>提交自测</button>
+    <button class="btn" id="quiz-restart" type="button" hidden>重新开始</button>
+  </div>
+  <section class="quiz-history" aria-labelledby="quiz-history-title">
+    <h3 id="quiz-history-title">最近自测记录</h3>
+    <ol id="quiz-history"></ol>
+  </section>
+</dialog>
 
 <noscript>
   <p style="padding:16px">本页需要启用 JavaScript 才能出题。</p>
@@ -1161,16 +1822,122 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
 
 </script>
 <script>
+/* 固定题量限时竞速的机器人节奏与胜负判定。 */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.FQ_RACE = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  var DIFFICULTIES = {
+    turtle: {
+      name: '做题龟',
+      mascot: '🐢',
+      description: '慢慢思考，适合热身',
+      minMs: 7800,
+      maxMs: 10500,
+      retryMinMs: 1800,
+      retryMaxMs: 3200
+    },
+    dragon: {
+      name: '做题龙',
+      mascot: '🐉',
+      description: '速度适中，来场挑战',
+      minMs: 5200,
+      maxMs: 7600,
+      retryMinMs: 1600,
+      retryMaxMs: 2600
+    },
+    god: {
+      name: '做题神',
+      mascot: '✨',
+      description: '火力全开，看看谁更快',
+      minMs: 3400,
+      maxMs: 5200,
+      retryMinMs: 1200,
+      retryMaxMs: 2200
+    }
+  };
+
+  function randomIndex(random, length) {
+    var value = Number(random());
+    if (!Number.isFinite(value)) value = 0;
+    return Math.min(length - 1, Math.max(0, Math.floor(value * length)));
+  }
+
+  function randomBetween(random, min, max) {
+    return min + randomIndex(random, max - min + 1);
+  }
+
+  function createBotPlan(difficulty, count, random) {
+    var config = DIFFICULTIES[difficulty];
+    if (!config) throw new Error('未知机器人难度：' + difficulty);
+    if (!Number.isInteger(count) || count < 1) throw new Error('题量必须是正整数');
+    var nextRandom = typeof random === 'function' ? random : Math.random;
+    var positions = Array.from({ length: count }, function (_, index) { return index; });
+    for (var i = positions.length - 1; i > 0; i--) {
+      var swap = randomIndex(nextRandom, i + 1);
+      var value = positions[i];
+      positions[i] = positions[swap];
+      positions[swap] = value;
+    }
+
+    var mistakeCount = Math.min(count, randomIndex(nextRandom, 3));
+    var mistakes = Object.create(null);
+    positions.slice(0, mistakeCount).forEach(function (position) {
+      mistakes[position] = true;
+    });
+
+    return Array.from({ length: count }, function (_, index) {
+      var mistake = Boolean(mistakes[index]);
+      var firstTryMs = randomBetween(nextRandom, config.minMs, config.maxMs);
+      var retryMs = mistake ? randomBetween(nextRandom, config.retryMinMs, config.retryMaxMs) : 0;
+      return {
+        questionIndex: index + 1,
+        firstTryMs: firstTryMs,
+        retryMs: retryMs,
+        durationMs: firstTryMs + retryMs,
+        mistake: mistake
+      };
+    });
+  }
+
+  function judge(result) {
+    if (result.playerFinished && result.botFinished) {
+      if (result.playerMs < result.botMs) return 'player';
+      if (result.botMs < result.playerMs) return 'bot';
+      return 'draw';
+    }
+    if (result.playerFinished) return 'player';
+    if (result.botFinished) return 'bot';
+    return 'draw';
+  }
+
+  return {
+    DIFFICULTIES: DIFFICULTIES,
+    createBotPlan: createBotPlan,
+    judge: judge
+  };
+});
+
+</script>
+<script>
 /* 出题工作台界面层 v0.1.0
- * 只负责界面与预留接口；出题逻辑全部在 engine.js（window.FQ_ENGINE）。
- * 打印 / 自测 / 批量三个模块为预留接口，见文件顶部 RESERVED_MODULES 的契约说明。
+ * 出题逻辑位于 engine.js；限时机器人竞速逻辑位于 race.js。
  */
 (function () {
   'use strict';
 
   var ENGINE = window.FQ_ENGINE;
+  var RACE = window.FQ_RACE;
 
   var TYPE_LABELS = { arith: '口算填空', mixed: '脱式混合', unknown: '求未知数' };
+  var DEFAULT_QUIZ_DURATION_MINUTES = 5;
+  var MAX_QUIZ_DURATION_MINUTES = 180;
+  var RACE_QUESTION_COUNT = 10;
+  var RACE_TIME_LIMIT_MS = 2 * 60 * 1000;
+  var QUIZ_HISTORY_KEY = 'fq.quiz.history.v1';
 
   /* -------------------------------------------------------------------------
    * 预留模块清单
@@ -1191,8 +1958,8 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
     {
       key: 'quiz',
       label: '开始自测',
-      hint: '在线作答 / 即时判分 / 倒计时',
-      contract: 'FQ.registerModule("quiz", { run(sheet) {} })'
+      hint: '在线自测 / 小对手竞速',
+      contract: '自定义时长自测 / 10 题小对手竞速（已接入）'
     },
     {
       key: 'batch',
@@ -1208,7 +1975,8 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
     showAnswers: false,
     cols: 3,
     modules: {},
-    listeners: {}
+    listeners: {},
+    race: null
   };
 
   var el = {};
@@ -1238,6 +2006,493 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
     node.className = 'toast toast--show' + (kind ? ' toast--' + kind : '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { node.className = 'toast'; }, 4600);
+  }
+
+  /* ------------------------------- 在线自测 ------------------------------- */
+  function formatTime(seconds) {
+    var mins = Math.floor(seconds / 60);
+    var secs = seconds % 60;
+    return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+  }
+
+  function readQuizHistory() {
+    try {
+      var value = window.localStorage.getItem(QUIZ_HISTORY_KEY);
+      var records = value ? JSON.parse(value) : [];
+      if (!Array.isArray(records)) throw new Error('自测记录格式无效');
+      return records.filter(function (record) {
+        return record && typeof record.date === 'string' &&
+          Number.isInteger(record.correct) && Number.isInteger(record.total) &&
+          record.total > 0 && record.correct >= 0 && record.correct <= record.total;
+      }).slice(0, 10);
+    } catch (err) {
+      console.error('[FQ] 读取自测记录失败：', err);
+      toast('无法读取本机自测记录：' + err.message, 'error');
+      return [];
+    }
+  }
+
+  function renderQuizHistory(records) {
+    el.quizHistory.replaceChildren();
+    if (!records.length) {
+      var empty = document.createElement('li');
+      empty.className = 'quiz-history__empty';
+      empty.textContent = '完成一次自测后，成绩会保存在此浏览器。';
+      el.quizHistory.appendChild(empty);
+      return;
+    }
+    records.forEach(function (record) {
+      var item = document.createElement('li');
+      var date = new Date(record.date);
+      item.textContent = (Number.isNaN(date.getTime()) ? record.date : date.toLocaleString('zh-CN')) +
+        ' · ' + record.correct + '/' + record.total + ' 题正确' +
+        (Number.isInteger(record.durationMinutes) ? ' · ' + record.durationMinutes + ' 分钟' : '');
+      el.quizHistory.appendChild(item);
+    });
+  }
+
+  function renderQuizQuestions(sheet) {
+    el.quizQuestions.replaceChildren();
+    sheet.questions.forEach(function (question, index) {
+      var row = document.createElement('div');
+      row.className = 'quiz-question';
+      var text = document.createElement('span');
+      text.className = 'quiz-question__text';
+      text.textContent = question.index + '. ' + question.display;
+
+      var input = document.createElement('input');
+      input.className = 'quiz-question__answer';
+      input.type = 'text';
+      input.inputMode = 'numeric';
+      input.pattern = '[0-9]*';
+      input.autocomplete = 'off';
+      input.dataset.questionIndex = String(index);
+      input.setAttribute('aria-label', '第 ' + question.index + ' 题答案');
+      input.addEventListener('input', updateQuizProgress);
+
+      var feedback = document.createElement('span');
+      feedback.className = 'quiz-question__feedback';
+      feedback.setAttribute('aria-live', 'polite');
+      row.appendChild(text);
+      row.appendChild(input);
+      row.appendChild(feedback);
+      el.quizQuestions.appendChild(row);
+    });
+    el.quizQuestions.style.setProperty('--cols', String(state.cols));
+  }
+
+  function updateQuizProgress() {
+    if (!state.quiz || state.quiz.finished) return;
+    var inputs = Array.prototype.slice.call(el.quizQuestions.querySelectorAll('.quiz-question__answer'));
+    var answered = 0;
+    inputs.forEach(function (input) {
+      if (input.value.trim()) answered++;
+    });
+    el.quizProgress.textContent = '已填写 ' + answered + '/' + inputs.length + ' 题 · 交卷后统一判分';
+  }
+
+  function finishQuiz() {
+    if (!state.quiz || !state.quiz.started || state.quiz.finished) return;
+    state.quiz.finished = true;
+    clearInterval(state.quiz.timer);
+    var inputs = Array.prototype.slice.call(el.quizQuestions.querySelectorAll('.quiz-question__answer'));
+    var correct = 0;
+    inputs.forEach(function (input) {
+      var question = state.quiz.sheet.questions[Number(input.dataset.questionIndex)];
+      var value = input.value.trim();
+      var isCorrect = /^\d+$/.test(value) && Number(value) === question.answer;
+      var feedback = input.parentNode.querySelector('.quiz-question__feedback');
+      input.disabled = true;
+      input.classList.remove('quiz-question__answer--correct', 'quiz-question__answer--incorrect');
+      feedback.classList.remove('quiz-question__feedback--correct', 'quiz-question__feedback--incorrect');
+      if (isCorrect) {
+        correct++;
+        input.classList.add('quiz-question__answer--correct');
+        feedback.classList.add('quiz-question__feedback--correct');
+        feedback.textContent = '正确';
+      } else {
+        input.classList.add('quiz-question__answer--incorrect');
+        feedback.classList.add('quiz-question__feedback--incorrect');
+        feedback.textContent = '答案：' + question.answer;
+      }
+    });
+
+    var total = inputs.length;
+    var record = {
+      date: new Date().toISOString(),
+      correct: correct,
+      total: total,
+      durationMinutes: state.quiz.durationMinutes
+    };
+    el.quizTimer.textContent = formatTime(state.quiz.remaining);
+    el.quizProgress.textContent = '自测已结束 · 答对 ' + correct + '/' + total + ' 题';
+    el.quizResult.textContent = '本次得分：' + correct + ' / ' + total +
+      '（' + Math.round(correct * 100 / total) + ' 分）' +
+      (state.quiz.remaining === 0 ? ' · 时间到' : '');
+    el.quizResult.hidden = false;
+    el.quizSubmit.hidden = true;
+    el.quizRestart.hidden = false;
+
+    var records = [record].concat(readQuizHistory()).slice(0, 10);
+    renderQuizHistory(records);
+    try {
+      window.localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(records));
+    } catch (err) {
+      console.error('[FQ] 保存自测记录失败：', err);
+      toast('本次成绩已显示，但无法保存到本机：' + err.message, 'error');
+    }
+  }
+
+  function prepareQuiz(sheet) {
+    if (!sheet || !sheet.questions || !sheet.questions.length) {
+      throw new Error('当前没有可用于自测的题目，请先生成题目');
+    }
+    clearInterval(state.quiz && state.quiz.timer);
+    clearRaceTimers();
+    state.race = null;
+    state.quiz = { sheet: sheet, remaining: 0, durationMinutes: null, finished: false, timer: null, started: false };
+    el.quizQuestions.replaceChildren();
+    renderQuizHistory(readQuizHistory());
+    el.quizHistory.parentNode.hidden = false;
+    el.quizTitle.textContent = '选择练习模式';
+    el.quizSubtitle.textContent = '先选一种方式，再开始练习。';
+    el.quizDuration.value = el.quizDuration.value || String(DEFAULT_QUIZ_DURATION_MINUTES);
+    el.quizModeSelect.hidden = false;
+    el.quizSetup.hidden = true;
+    el.raceSetup.hidden = true;
+    el.raceArena.hidden = true;
+    el.quizStatus.hidden = true;
+    el.quizQuestions.hidden = true;
+    el.quizResult.hidden = true;
+    el.quizSubmit.hidden = true;
+    el.quizStart.hidden = false;
+    el.quizRestart.hidden = true;
+    if (!el.quizDialog.open) el.quizDialog.showModal();
+    el.quizModeSelf.focus();
+  }
+
+  function startQuiz() {
+    if (!state.quiz || state.quiz.started) return;
+    var durationMinutes = Number(el.quizDuration.value);
+    if (!Number.isInteger(durationMinutes) || durationMinutes < 1 ||
+        durationMinutes > MAX_QUIZ_DURATION_MINUTES) {
+      toast('自测时长请输入 1 到 ' + MAX_QUIZ_DURATION_MINUTES + ' 之间的整数分钟', 'warn');
+      el.quizDuration.focus();
+      return;
+    }
+
+    state.quiz.durationMinutes = durationMinutes;
+    state.quiz.remaining = durationMinutes * 60;
+    state.quiz.started = true;
+    renderQuizQuestions(state.quiz.sheet);
+    el.quizSetup.hidden = true;
+    el.quizStatus.hidden = false;
+    el.quizQuestions.hidden = false;
+    el.quizTimer.textContent = formatTime(state.quiz.remaining);
+    el.quizProgress.textContent = '已填写 0/' + state.quiz.sheet.questions.length + ' 题 · 交卷后统一判分';
+    el.quizResult.hidden = true;
+    el.quizSubmit.hidden = false;
+    el.quizStart.hidden = true;
+    el.quizRestart.hidden = true;
+    el.quizQuestions.querySelector('.quiz-question__answer').focus();
+    state.quiz.timer = setInterval(function () {
+      if (!state.quiz || state.quiz.finished) return;
+      state.quiz.remaining--;
+      el.quizTimer.textContent = formatTime(state.quiz.remaining);
+      if (state.quiz.remaining <= 0) finishQuiz();
+    }, 1000);
+  }
+
+  function startQuizWithSheet(sheet) {
+    prepareQuiz(sheet);
+  }
+
+  function restartQuiz() {
+    if (state.quiz) prepareQuiz(state.quiz.sheet);
+  }
+
+  function showQuizSetup() {
+    if (!state.quiz) return;
+    el.quizModeSelect.hidden = true;
+    el.quizSetup.hidden = false;
+    el.raceSetup.hidden = true;
+    el.quizTitle.textContent = '在线自测';
+    el.quizSubtitle.textContent = '设置时长后，按自己的节奏完成当前题目。';
+    el.quizDuration.focus();
+  }
+
+  function showRaceSetup() {
+    if (!state.quiz) return;
+    clearRaceTimers();
+    state.race = null;
+    el.quizModeSelect.hidden = true;
+    el.quizSetup.hidden = true;
+    el.raceSetup.hidden = false;
+    el.raceArena.hidden = true;
+    el.quizStatus.hidden = true;
+    el.quizQuestions.hidden = true;
+    el.quizResult.hidden = true;
+    el.quizHistory.parentNode.hidden = true;
+    el.quizTitle.textContent = '小对手竞速赛';
+    el.quizSubtitle.textContent = '选好对手，准备开始比赛！';
+    el.raceStart.focus();
+  }
+
+  function returnToModeSelection() {
+    clearRaceTimers();
+    state.race = null;
+    el.quizModeSelect.hidden = false;
+    el.raceSetup.hidden = true;
+    el.raceArena.hidden = true;
+    el.quizSetup.hidden = true;
+    el.quizStatus.hidden = true;
+    el.quizQuestions.hidden = true;
+    el.quizResult.hidden = true;
+    el.quizHistory.parentNode.hidden = false;
+    el.quizTitle.textContent = '选择练习模式';
+    el.quizSubtitle.textContent = '先选一种方式，再开始练习。';
+    el.quizModeSelf.focus();
+  }
+
+  function formatRaceTime(milliseconds) {
+    if (milliseconds == null) return '未完成';
+    var totalSeconds = Math.floor(Math.max(0, milliseconds) / 1000);
+    var tenths = Math.floor((Math.max(0, milliseconds) % 1000) / 100);
+    if (totalSeconds < 60) return totalSeconds + '.' + tenths + ' 秒';
+    return Math.floor(totalSeconds / 60) + ' 分 ' +
+      String(totalSeconds % 60).padStart(2, '0') + '.' + tenths + ' 秒';
+  }
+
+  function updateRaceProgress() {
+    var race = state.race;
+    if (!race) return;
+    el.racePlayerProgress.value = race.playerIndex;
+    el.racePlayerProgress.textContent = race.playerIndex + '/' + RACE_QUESTION_COUNT;
+    el.racePlayerCount.textContent = race.playerIndex + ' / ' + RACE_QUESTION_COUNT + ' 题';
+    el.raceBotProgress.value = race.botIndex;
+    el.raceBotProgress.textContent = race.botIndex + '/' + RACE_QUESTION_COUNT;
+    el.raceBotCount.textContent = race.botIndex + ' / ' + RACE_QUESTION_COUNT + ' 题';
+  }
+
+  function showRaceQuestion() {
+    var race = state.race;
+    if (!race || race.playerFinishedAt != null) return;
+    var question = race.sheet.questions[race.playerIndex];
+    el.raceQuestionNumber.textContent = '第 ' + (race.playerIndex + 1) + ' / ' + RACE_QUESTION_COUNT + ' 题';
+    el.raceQuestionExpression.textContent = question.display;
+    el.raceAnswer.value = '';
+    el.raceAnswer.disabled = false;
+    el.raceAnswerSubmit.disabled = false;
+    el.raceAnswerFeedback.textContent = '';
+    el.raceAnswerFeedback.className = 'race-answer-feedback';
+    el.raceQuestion.hidden = false;
+    el.raceAnswer.focus();
+  }
+
+  function finishPlayerRace() {
+    var race = state.race;
+    if (!race || race.playerFinishedAt != null) return;
+    race.playerFinishedAt = Date.now();
+    el.raceQuestion.hidden = true;
+    el.raceAnswer.disabled = true;
+    el.raceAnswerSubmit.disabled = true;
+    el.raceLive.textContent = race.botFinishedAt == null
+      ? '你完成啦！看看小对手能不能追上……'
+      : '双方都完成了，正在计算比赛结果。';
+    resolveRaceIfReady();
+  }
+
+  function submitRaceAnswer() {
+    var race = state.race;
+    if (!race || race.finished || race.playerFinishedAt != null) return;
+    if (Date.now() >= race.deadline) {
+      finishRace();
+      return;
+    }
+    var value = el.raceAnswer.value.trim();
+    if (!/^\d+$/.test(value)) {
+      el.raceAnswerFeedback.textContent = '请输入一个正整数答案。';
+      el.raceAnswerFeedback.className = 'race-answer-feedback race-answer-feedback--wrong';
+      el.raceAnswer.focus();
+      return;
+    }
+
+    var question = race.sheet.questions[race.playerIndex];
+    if (Number(value) !== question.answer) {
+      el.raceAnswerFeedback.textContent = '还差一点，再算算看！';
+      el.raceAnswerFeedback.className = 'race-answer-feedback race-answer-feedback--wrong';
+      el.raceAnswer.select();
+      return;
+    }
+
+    race.playerIndex++;
+    updateRaceProgress();
+    if (race.playerIndex === RACE_QUESTION_COUNT) {
+      finishPlayerRace();
+      return;
+    }
+    el.raceLive.textContent = '答对啦！继续加油，小对手正在做第 ' + (race.botIndex + 1) + ' 题。';
+    showRaceQuestion();
+  }
+
+  function completeBotQuestion(race) {
+    if (!race || state.race !== race || race.finished) return;
+    if (Date.now() >= race.deadline) {
+      finishRace();
+      return;
+    }
+    race.botIndex++;
+    updateRaceProgress();
+    if (race.botIndex === RACE_QUESTION_COUNT) {
+      race.botFinishedAt = Date.now();
+      el.raceLive.textContent = race.playerFinishedAt == null
+        ? '小对手完成啦！快继续作答，争取追上它！'
+        : '双方都完成了，正在计算比赛结果。';
+      resolveRaceIfReady();
+      return;
+    }
+    scheduleBotQuestion(race);
+  }
+
+  function scheduleBotQuestion(race) {
+    if (!race || state.race !== race || race.finished || race.botFinishedAt != null) return;
+    var step = race.plan[race.botIndex];
+    if (step.mistake) {
+      race.botTimeout = setTimeout(function () {
+        if (!state.race || state.race !== race || race.finished) return;
+        el.raceLive.textContent = race.difficulty.name + ' 第 ' + step.questionIndex +
+          ' 题算错了，正在检查……';
+        race.botTimeout = setTimeout(function () { completeBotQuestion(race); }, step.retryMs);
+      }, step.firstTryMs);
+    } else {
+      race.botTimeout = setTimeout(function () { completeBotQuestion(race); }, step.durationMs);
+    }
+  }
+
+  function finishRace() {
+    var race = state.race;
+    if (!race || race.finished) return;
+    race.finished = true;
+    clearInterval(race.timer);
+    clearTimeout(race.botTimeout);
+    var result = RACE.judge({
+      playerFinished: race.playerFinishedAt != null,
+      botFinished: race.botFinishedAt != null,
+      playerMs: race.playerFinishedAt == null ? null : race.playerFinishedAt - race.startedAt,
+      botMs: race.botFinishedAt == null ? null : race.botFinishedAt - race.startedAt
+    });
+    var playerTime = formatRaceTime(race.playerFinishedAt == null ? null : race.playerFinishedAt - race.startedAt);
+    var botTime = formatRaceTime(race.botFinishedAt == null ? null : race.botFinishedAt - race.startedAt);
+    var messages = {
+      player: '你赢啦！' + playerTime + '，战胜了' + race.difficulty.name + '（' + botTime + '）。',
+      bot: race.difficulty.name + '先到终点！你用时 ' + playerTime + '，小对手用时 ' + botTime + '。',
+      draw: race.playerFinishedAt == null && race.botFinishedAt == null
+        ? '时间到！你和' + race.difficulty.name + '都还没完成，本局平局。'
+        : '平局！你和' + race.difficulty.name + '用时相同：' + playerTime + '。'
+    };
+    el.raceTimer.textContent = race.deadline <= Date.now() ? '时间到' : '比赛结束';
+    el.raceLive.hidden = true;
+    el.raceQuestion.hidden = true;
+    el.raceResult.textContent = messages[result];
+    el.raceResult.className = 'race-result race-result--' + result;
+    el.raceResult.hidden = false;
+    el.raceResultActions.hidden = false;
+    el.raceAnswer.disabled = true;
+    el.raceAnswerSubmit.disabled = true;
+    el.quizTitle.textContent = result === 'player' ? '比赛胜利！' : result === 'bot' ? '再接再厉！' : '平局！';
+    el.quizSubtitle.textContent = '本局对手：' + race.difficulty.name + ' · 10 题竞速';
+  }
+
+  function resolveRaceIfReady() {
+    var race = state.race;
+    if (race && race.playerFinishedAt != null && race.botFinishedAt != null) finishRace();
+  }
+
+  function updateRaceClock(race) {
+    if (!race || state.race !== race || race.finished) return;
+    var remaining = Math.max(0, race.deadline - Date.now());
+    el.raceTimer.textContent = formatTime(Math.ceil(remaining / 1000));
+    if (remaining === 0) finishRace();
+  }
+
+  function startRace() {
+    if (!state.quiz || state.race) return;
+    var selected = document.querySelector('input[name="race-difficulty"]:checked');
+    var difficulty = selected ? selected.value : 'turtle';
+    var params = Object.assign({}, state.quiz.sheet.params, {
+      count: RACE_QUESTION_COUNT,
+      seed: 1 + Math.floor(Math.random() * 999999999),
+      unique: false
+    });
+    var sheet = ENGINE.generateSheet(params);
+    if (sheet.questions.length !== RACE_QUESTION_COUNT) {
+      toast('当前参数无法生成完整的 10 道比赛题，请调整题型后重试。', 'error');
+      return;
+    }
+
+    var plan = RACE.createBotPlan(difficulty, RACE_QUESTION_COUNT);
+    var config = RACE.DIFFICULTIES[difficulty];
+    var startedAt = Date.now();
+    state.race = {
+      sheet: sheet,
+      difficulty: config,
+      plan: plan,
+      playerIndex: 0,
+      botIndex: 0,
+      startedAt: startedAt,
+      deadline: startedAt + RACE_TIME_LIMIT_MS,
+      playerFinishedAt: null,
+      botFinishedAt: null,
+      timer: null,
+      botTimeout: null,
+      finished: false
+    };
+    var race = state.race;
+
+    el.quizSetup.hidden = true;
+    el.raceSetup.hidden = true;
+    el.quizStatus.hidden = true;
+    el.quizQuestions.hidden = true;
+    el.quizResult.hidden = true;
+    el.quizHistory.parentNode.hidden = true;
+    el.raceArena.hidden = false;
+    el.raceQuestion.hidden = false;
+    el.raceResult.hidden = true;
+    el.raceResultActions.hidden = true;
+    el.raceLive.hidden = false;
+    el.quizTitle.textContent = '小对手竞速赛';
+    el.quizSubtitle.textContent = '10 道题，2 分钟限时；答错需重答。';
+    el.raceBotMascot.textContent = config.mascot;
+    el.raceBotName.textContent = config.name;
+    el.raceTimer.textContent = formatTime(RACE_TIME_LIMIT_MS / 1000);
+    el.raceLive.textContent = '比赛开始！加油，争取比小对手更快！';
+    el.raceAnswer.disabled = false;
+    el.raceAnswerSubmit.disabled = false;
+    updateRaceProgress();
+    showRaceQuestion();
+    race.timer = setInterval(function () { updateRaceClock(race); }, 100);
+    scheduleBotQuestion(race);
+  }
+
+  function restartRace() {
+    clearRaceTimers();
+    state.race = null;
+    el.raceArena.hidden = true;
+    el.raceSetup.hidden = false;
+    el.quizTitle.textContent = '小对手竞速赛';
+    el.quizSubtitle.textContent = '选好对手，准备开始比赛！';
+    el.quizHistory.parentNode.hidden = true;
+    el.raceStart.focus();
+  }
+
+  function clearRaceTimers() {
+    if (!state.race) return;
+    clearInterval(state.race.timer);
+    clearTimeout(state.race.botTimeout);
+  }
+
+  function closeQuiz() {
+    if (el.quizDialog.open) el.quizDialog.close();
   }
 
   /* ------------------------------ 参数读写 ------------------------------ */
@@ -1351,7 +2606,7 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
     emit('sheet:generated', sheet);
   }
 
-  /* --------------------------- 预留模块接口 --------------------------- */
+  /* ----------------------------- 模块接口 ----------------------------- */
   function moduleSpec(key) {
     for (var i = 0; i < RESERVED_MODULES.length; i++) {
       if (RESERVED_MODULES[i].key === key) return RESERVED_MODULES[i];
@@ -1434,6 +2689,39 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
     el.cols.addEventListener('change', function () {
       state.cols = Number(el.cols.value) || 3;
       if (state.sheet) renderPaper(state.sheet);
+      if (state.quiz && !state.quiz.finished) {
+        el.quizQuestions.style.setProperty('--cols', String(state.cols));
+      }
+    });
+
+    el.quizSubmit.addEventListener('click', finishQuiz);
+    el.quizStart.addEventListener('click', startQuiz);
+    el.quizModeSelf.addEventListener('click', showQuizSetup);
+    el.quizModeRace.addEventListener('click', showRaceSetup);
+    el.quizSetupBack.addEventListener('click', returnToModeSelection);
+    el.quizDuration.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') startQuiz();
+    });
+    el.quizClose.addEventListener('click', closeQuiz);
+    el.raceStart.addEventListener('click', startRace);
+    el.raceBack.addEventListener('click', returnToModeSelection);
+    el.raceAnswerSubmit.addEventListener('click', submitRaceAnswer);
+    el.raceAnswer.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') submitRaceAnswer();
+    });
+    el.raceAgain.addEventListener('click', restartRace);
+    el.quizRestart.addEventListener('click', function () {
+      restartQuiz();
+    });
+    el.actions.addEventListener('click', function (e) {
+      var button = e.target.closest('button[data-module]');
+      if (button) runModule(button.dataset.module);
+    });
+    el.quizDialog.addEventListener('close', function () {
+      clearInterval(state.quiz && state.quiz.timer);
+      clearRaceTimers();
+      state.quiz = null;
+      state.race = null;
     });
 
     document.addEventListener('keydown', function (e) {
@@ -1480,14 +2768,55 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
       metrics: $('metrics'),
       paper: $('paper'),
       actions: $('actionbar-buttons'),
+      quizDialog: $('quiz-dialog'),
+      quizTitle: $('quiz-title'),
+      quizSubtitle: $('quiz-subtitle'),
+      quizModeSelect: $('quiz-mode-select'),
+      quizModeSelf: $('quiz-mode-self'),
+      quizModeRace: $('quiz-mode-race'),
+      quizSetup: $('quiz-setup'),
+      quizDuration: $('quiz-duration'),
+      quizStart: $('quiz-start'),
+      quizSetupBack: $('quiz-setup-back'),
+      quizStatus: $('quiz-status'),
+      quizQuestions: $('quiz-questions'),
+      quizTimer: $('quiz-timer'),
+      quizProgress: $('quiz-progress'),
+      quizResult: $('quiz-result'),
+      quizSubmit: $('quiz-submit'),
+      quizClose: $('quiz-close'),
+      quizRestart: $('quiz-restart'),
+      quizHistory: $('quiz-history'),
+      raceSetup: $('race-setup'),
+      raceStart: $('race-start'),
+      raceBack: $('race-back'),
+      raceArena: $('race-arena'),
+      raceTimer: $('race-timer'),
+      racePlayerProgress: $('race-player-progress'),
+      racePlayerCount: $('race-player-count'),
+      raceBotMascot: $('race-bot-mascot'),
+      raceBotName: $('race-bot-name'),
+      raceBotProgress: $('race-bot-progress'),
+      raceBotCount: $('race-bot-count'),
+      raceLive: $('race-live'),
+      raceQuestion: $('race-question'),
+      raceQuestionNumber: $('race-question-number'),
+      raceQuestionExpression: $('race-question-expression'),
+      raceAnswer: $('race-answer'),
+      raceAnswerSubmit: $('race-answer-submit'),
+      raceAnswerFeedback: $('race-answer-feedback'),
+      raceResult: $('race-result'),
+      raceResultActions: $('race-result-actions'),
+      raceAgain: $('race-again'),
       actionHint: $('actionbar-hint'),
       toast: $('toast'),
       engineVersion: $('engine-version')
     };
 
     el.engineVersion.textContent = '引擎 v' + ENGINE.VERSION;
-    el.actionHint.textContent = '打印 / 自测 / 批量 三个模块仅预留接口，未实现。';
+    el.actionHint.textContent = '在线自测支持自定义时长，也可以挑战小对手。';
 
+    state.modules.quiz = { run: startQuizWithSheet };
     applyParamsToControls(ENGINE.DEFAULT_PARAMS);
     buildActionBar();
     bind();
@@ -1497,6 +2826,7 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
       '[FQ] 出题工作台 v' + ENGINE.VERSION + '\n' +
       '· FQ.getSheet() 取当前题目（含 params / questions / seed / stats）\n' +
       '· FQ.setParams({ maxValue: 20, types: ["arith"] }) 改参数并重新出题\n' +
+      '· 在线自测已接入「开始自测」模块入口\n' +
       '· FQ.registerModule("print", { run(sheet) { /* 待实现 */ } }) 接入预留模块\n' +
       '· FQ.on("sheet:generated", sheet => {}) 监听重新出题'
     );

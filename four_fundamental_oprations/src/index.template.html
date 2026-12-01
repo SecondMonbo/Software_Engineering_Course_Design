@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四则运算出题工作台 · 二年级</title>
-<meta name="description" content="小学二年级四则运算出题工作台：100 以内加减 + 表内乘除，可复现种子、同套去重。打印 / 自测 / 批量为预留接口。">
+<meta name="description" content="小学二年级四则运算出题工作台：100 以内加减 + 表内乘除，可复现种子、同套去重，支持在线限时自测。">
 <style>
 /* @inject:styles */
 </style>
@@ -21,7 +21,7 @@
       </div>
     </div>
     <div class="topbar__meta">
-      <span class="tag tag--warn">打印 / 自测 / 批量：仅预留接口</span>
+      <span class="tag">在线自测：时长可自定义 · 成绩本机保存</span>
       <span class="tag" id="engine-version">引擎 —</span>
     </div>
   </header>
@@ -82,9 +82,8 @@
 
       <details class="contracts">
         <summary>预留接口说明</summary>
-        <pre>// 打印 / 自测 / 批量 只预留接口，均未实现
+        <pre>// 打印 / 批量仍为预留接口；在线自测已接入
 FQ.registerModule("print", { run(sheet) { /* A4 版式 + 答案页 */ } });
-FQ.registerModule("quiz",  { run(sheet) { /* 作答 / 判分 / 计时 */ } });
 FQ.registerModule("batch", { run(sheet) { /* N 套 + 打包导出 */ } });
 
 // sheet = { seed, params, questions, stats, warnings }
@@ -132,12 +131,127 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<dialog class="quiz-dialog" id="quiz-dialog" aria-labelledby="quiz-title">
+  <div class="quiz-dialog__head">
+    <div>
+      <h2 id="quiz-title">选择练习模式</h2>
+      <p class="hint" id="quiz-subtitle">先选一种方式，再开始练习。</p>
+    </div>
+    <button class="btn btn--ghost" id="quiz-close" type="button" aria-label="关闭自测或比赛">关闭</button>
+  </div>
+  <div class="quiz-mode-select" id="quiz-mode-select">
+    <button class="quiz-mode-card quiz-mode-card--practice" id="quiz-mode-self" type="button">
+      <span class="quiz-mode-card__icon" aria-hidden="true">✏️</span>
+      <strong>在线自测</strong>
+      <span>按自己的节奏练习</span>
+      <small>进入后设置答题时长</small>
+      <span class="quiz-mode-card__action">选择自测 →</span>
+    </button>
+    <button class="quiz-mode-card quiz-mode-card--race" id="quiz-mode-race" type="button">
+      <span class="quiz-mode-card__icon" aria-hidden="true">⚔️</span>
+      <strong>小对手挑战</strong>
+      <span>和小对手同题竞速</span>
+      <small>进入后选择对手难度</small>
+      <span class="quiz-mode-card__action">开始挑战 →</span>
+    </button>
+  </div>
+  <div class="quiz-setup" id="quiz-setup" hidden>
+    <label class="field" for="quiz-duration">
+      <span class="field__label">自测时长 <em>（1–180 分钟）</em></span>
+      <input id="quiz-duration" type="number" min="1" max="180" step="1" value="5">
+    </label>
+    <button class="btn btn--primary" id="quiz-start" type="button">开始自测</button>
+    <button class="btn btn--ghost" id="quiz-setup-back" type="button">返回选择</button>
+  </div>
+  <div class="race-setup" id="race-setup" hidden aria-labelledby="race-setup-title">
+    <div>
+      <h3 id="race-setup-title">和小对手赛一场！</h3>
+      <p class="hint">双方做相同的 10 道题，2 分钟限时。答错要重试；小对手也会随机错题并订正。</p>
+    </div>
+    <fieldset class="race-difficulties">
+      <legend class="field__label">选择对手</legend>
+      <label class="race-difficulty">
+        <input type="radio" name="race-difficulty" value="turtle" checked>
+        <span class="race-difficulty__mascot" aria-hidden="true">🐢</span>
+        <span class="race-difficulty__copy"><strong>做题龟</strong><small>慢慢思考，适合热身</small></span>
+      </label>
+      <label class="race-difficulty">
+        <input type="radio" name="race-difficulty" value="dragon">
+        <span class="race-difficulty__mascot" aria-hidden="true">🐉</span>
+        <span class="race-difficulty__copy"><strong>做题龙</strong><small>速度适中，来场挑战</small></span>
+      </label>
+      <label class="race-difficulty">
+        <input type="radio" name="race-difficulty" value="god">
+        <span class="race-difficulty__mascot" aria-hidden="true">✨</span>
+        <span class="race-difficulty__copy"><strong>做题神</strong><small>火力全开，看看谁更快</small></span>
+      </label>
+    </fieldset>
+    <div class="race-rules"><strong>10 题</strong><span>·</span><strong>2 分钟</strong><span>·</span><span>答错需重答</span></div>
+    <div class="race-setup__actions">
+      <button class="btn btn--primary" id="race-start" type="button">开始比赛</button>
+      <button class="btn btn--ghost" id="race-back" type="button">返回选择</button>
+    </div>
+  </div>
+  <div class="quiz-status" id="quiz-status" hidden>
+    <strong id="quiz-timer" aria-live="off">05:00</strong>
+    <span id="quiz-progress" aria-live="polite">尚未作答</span>
+  </div>
+  <div class="quiz-questions" id="quiz-questions" hidden></div>
+  <section class="race-arena" id="race-arena" hidden aria-label="小对手竞速比赛">
+    <div class="race-clock"><span>⏱ 剩余时间</span><strong id="race-timer" aria-live="off">02:00</strong></div>
+    <div class="race-scoreboard">
+      <div class="race-contestant race-contestant--player">
+        <span class="race-contestant__avatar" aria-hidden="true">🧒</span>
+        <strong>你</strong>
+        <progress id="race-player-progress" max="10" value="0">0/10</progress>
+        <span id="race-player-count">0 / 10 题</span>
+      </div>
+      <span class="race-vs" aria-hidden="true">VS</span>
+      <div class="race-contestant race-contestant--bot">
+        <span class="race-contestant__avatar" id="race-bot-mascot" aria-hidden="true">🐢</span>
+        <strong id="race-bot-name">做题龟</strong>
+        <progress id="race-bot-progress" max="10" value="0">0/10</progress>
+        <span id="race-bot-count">0 / 10 题</span>
+      </div>
+    </div>
+    <p class="race-live" id="race-live" role="status" aria-live="polite">比赛即将开始！</p>
+    <div class="race-question" id="race-question">
+      <span class="race-question__number" id="race-question-number">第 1 / 10 题</span>
+      <strong class="race-question__expression" id="race-question-expression"></strong>
+      <label class="field">
+        <span class="field__label">你的答案</span>
+        <span class="race-answer-row">
+          <input id="race-answer" type="text" inputmode="numeric" autocomplete="off" aria-label="输入本题答案">
+          <button class="btn btn--primary" id="race-answer-submit" type="button">提交答案</button>
+        </span>
+      </label>
+      <span class="race-answer-feedback" id="race-answer-feedback" aria-live="polite"></span>
+    </div>
+    <p class="race-result" id="race-result" role="status" aria-live="polite" hidden></p>
+    <div class="race-result__actions" id="race-result-actions" hidden>
+      <button class="btn btn--primary" id="race-again" type="button">再比一局</button>
+    </div>
+  </section>
+  <p class="quiz-result" id="quiz-result" role="status" aria-live="polite" hidden></p>
+  <div class="quiz-dialog__actions">
+    <button class="btn btn--primary" id="quiz-submit" type="button" hidden>提交自测</button>
+    <button class="btn" id="quiz-restart" type="button" hidden>重新开始</button>
+  </div>
+  <section class="quiz-history" aria-labelledby="quiz-history-title">
+    <h3 id="quiz-history-title">最近自测记录</h3>
+    <ol id="quiz-history"></ol>
+  </section>
+</dialog>
+
 <noscript>
   <p style="padding:16px">本页需要启用 JavaScript 才能出题。</p>
 </noscript>
 
 <script>
 /* @inject:engine */
+</script>
+<script>
+/* @inject:race */
 </script>
 <script>
 /* @inject:app */
