@@ -6,6 +6,7 @@
 
   var ENGINE = window.FQ_ENGINE;
   var RACE = window.FQ_RACE;
+  var EXPORTS = window.FQ_EXPORT;
 
   var TYPE_LABELS = { arith: '口算填空', mixed: '脱式混合', unknown: '求未知数' };
   var DEFAULT_QUIZ_DURATION_MINUTES = 5;
@@ -15,7 +16,7 @@
   var QUIZ_HISTORY_KEY = 'fq.quiz.history.v1';
 
   /* -------------------------------------------------------------------------
-   * 预留模块清单
+   * 页面模块清单
    * 契约：FQ.registerModule(key, { run(sheet) { ... } })
    *   key   —— 'print' | 'quiz' | 'batch'
    *   sheet —— FQ.getSheet() 的返回值：{ seed, params, questions, stats, warnings }
@@ -27,7 +28,7 @@
     {
       key: 'print',
       label: '打印试卷',
-      hint: 'A4 分页版式 + 答案独页',
+      hint: '设置 A4 列数、字号与答案页',
       contract: 'FQ.registerModule("print", { run(sheet) {} })'
     },
     {
@@ -39,7 +40,7 @@
     {
       key: 'batch',
       label: '批量生成',
-      hint: '一次 N 套 + 打包导出',
+      hint: '生成 1–20 套并下载 ZIP',
       contract: 'FQ.registerModule("batch", { run(sheet) {} })'
     }
   ];
@@ -51,7 +52,8 @@
     cols: 3,
     modules: {},
     listeners: {},
-    race: null
+    race: null,
+    batch: null
   };
 
   var el = {};
@@ -570,6 +572,181 @@
     if (el.quizDialog.open) el.quizDialog.close();
   }
 
+  /* --------------------------- 打印与批量生成 --------------------------- */
+  function openPrintDialog(sheet) {
+    if (!sheet || !sheet.questions || !sheet.questions.length) {
+      throw new Error('当前没有可打印的题目，请先生成题目');
+    }
+    state.exportSheet = sheet;
+    el.printColumns.value = String(state.cols);
+    el.printFontSize.value = '16';
+    el.printAnswers.checked = true;
+    if (!el.printDialog.open) el.printDialog.showModal();
+    el.printColumns.focus();
+  }
+
+  function printSheet() {
+    var fontSize = Number(el.printFontSize.value);
+    if (!Number.isInteger(fontSize) || fontSize < 12 || fontSize > 24) {
+      toast('题目字号请输入 12 到 24 之间的整数', 'warn');
+      el.printFontSize.focus();
+      return;
+    }
+
+    var html = EXPORTS.buildPrintDocument([state.exportSheet], {
+      columns: Number(el.printColumns.value),
+      fontSize: fontSize,
+      includeAnswers: el.printAnswers.checked
+    });
+    var printWindow = window.open('', '_blank');
+    if (!printWindow) {
+      toast('浏览器拦截了打印窗口，请允许此页面打开弹出窗口后重试', 'error');
+      return;
+    }
+
+    try {
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+    } catch (err) {
+      printWindow.close();
+      toast('无法准备打印文档：' + err.message, 'error');
+      return;
+    }
+
+    el.printDialog.close();
+    printWindow.focus();
+    setTimeout(function () {
+      if (!printWindow.closed) printWindow.print();
+    }, 350);
+  }
+
+  function renderBatchPreview() {
+    var batch = state.batch;
+    if (!batch || !batch.sheets.length) return;
+    var sheet = batch.sheets[batch.index];
+    el.batchPosition.textContent = '第 ' + (batch.index + 1) + ' / ' + batch.sheets.length + ' 套';
+    el.batchPrev.disabled = batch.index === 0;
+    el.batchNext.disabled = batch.index === batch.sheets.length - 1;
+    el.batchDownload.disabled = false;
+    el.batchPreview.replaceChildren();
+
+    var meta = document.createElement('p');
+    meta.className = 'batch-preview__meta';
+    meta.textContent = '种子 ' + sheet.seed + ' · ' + sheet.questions.length + ' 题 · ' +
+      sheet.params.maxValue + ' 以内加减';
+    el.batchPreview.appendChild(meta);
+
+    var questions = document.createElement('ol');
+    questions.className = 'batch-preview__questions';
+    sheet.questions.slice(0, 20).forEach(function (question) {
+      var item = document.createElement('li');
+      item.textContent = question.index + '. ' + question.display;
+      questions.appendChild(item);
+    });
+    el.batchPreview.appendChild(questions);
+
+    if (sheet.questions.length > 20) {
+      var note = document.createElement('p');
+      note.className = 'hint';
+      note.textContent = '预览前 20 题；下载文件中包含全部 ' + sheet.questions.length + ' 题。';
+      el.batchPreview.appendChild(note);
+    }
+    if (sheet.warnings && sheet.warnings.length) {
+      var warning = document.createElement('p');
+      warning.className = 'batch-preview__warning';
+      warning.textContent = sheet.warnings.join('；');
+      el.batchPreview.appendChild(warning);
+    }
+  }
+
+  function generateBatch() {
+    var count = Number(el.batchCount.value);
+    if (!Number.isInteger(count) || count < 1 || count > 20) {
+      toast('批量套数请输入 1 到 20 之间的整数', 'warn');
+      el.batchCount.focus();
+      return;
+    }
+
+    var source = state.batch.sourceSheet;
+    var params = Object.assign({}, source.params);
+    var sheets = [];
+    for (var i = 0; i < count; i++) {
+      var seed = ((source.seed - 1 + i) % 999999999) + 1;
+      var sheet = ENGINE.generateSheet(Object.assign({}, params, { seed: seed }));
+      if (!sheet.questions.length) {
+        toast('第 ' + (i + 1) + ' 套未能生成题目，请调整题型或参数', 'error');
+        return;
+      }
+      sheets.push(sheet);
+    }
+
+    state.batch.sheets = sheets;
+    state.batch.index = 0;
+    renderBatchPreview();
+    toast('已生成 ' + sheets.length + ' 套试卷', 'ok');
+  }
+
+  function moveBatchPage(offset) {
+    if (!state.batch || !state.batch.sheets.length) return;
+    state.batch.index = Math.min(
+      state.batch.sheets.length - 1,
+      Math.max(0, state.batch.index + offset)
+    );
+    renderBatchPreview();
+  }
+
+  function downloadBatch() {
+    if (!state.batch || !state.batch.sheets.length) {
+      toast('请先生成批量试卷', 'warn');
+      return;
+    }
+    try {
+      var files = state.batch.sheets.map(function (sheet, index) {
+        return {
+          name: 'worksheet-' + String(index + 1).padStart(2, '0') + '-seed-' + sheet.seed + '.html',
+          content: EXPORTS.buildPrintDocument([sheet], {
+            columns: state.cols,
+            fontSize: 16,
+            includeAnswers: true
+          })
+        };
+      });
+      var archive = EXPORTS.buildZip(files);
+      var blob = new Blob([archive], { type: 'application/zip' });
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'worksheets-seed-' + state.batch.sheets[0].seed + '.zip';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('已开始下载 ' + files.length + ' 套试卷 ZIP', 'ok');
+    } catch (err) {
+      console.error('[FQ] 批量导出失败：', err);
+      toast('批量导出失败：' + err.message, 'error');
+    }
+  }
+
+  function openBatchDialog(sheet) {
+    if (!sheet || !sheet.questions || !sheet.questions.length) {
+      throw new Error('当前没有可用于批量生成的题目，请先生成题目');
+    }
+    state.batch = { sourceSheet: sheet, sheets: [], index: 0 };
+    el.batchCount.value = '5';
+    el.batchPosition.textContent = '尚未生成';
+    el.batchPrev.disabled = true;
+    el.batchNext.disabled = true;
+    el.batchDownload.disabled = true;
+    var empty = document.createElement('p');
+    empty.className = 'hint';
+    empty.textContent = '设置套数后点击“生成试卷”，可逐套预览并下载 ZIP。';
+    el.batchPreview.replaceChildren(empty);
+    if (!el.batchDialog.open) el.batchDialog.showModal();
+    el.batchCount.focus();
+  }
+
   /* ------------------------------ 参数读写 ------------------------------ */
   function collectParams() {
     var types = Array.prototype.slice.call(document.querySelectorAll('#types input[type=checkbox]'))
@@ -694,7 +871,7 @@
       var impl = state.modules[m.key];
       return '<button class="btn btn--module" type="button" data-module="' + m.key + '"' +
         ' title="' + m.contract + '">' +
-        '<span>' + m.label + '</span>' +
+        '<span class="module-button__title">' + m.label + '</span>' +
         '<em class="badge' + (impl ? ' badge--ready' : '') + '">' + (impl ? '已接入' : '预留') + '</em>' +
         '<small>' + m.hint + '</small>' +
         '</button>';
@@ -770,6 +947,18 @@
     });
 
     el.quizSubmit.addEventListener('click', finishQuiz);
+    el.printClose.addEventListener('click', function () { el.printDialog.close(); });
+    el.printCancel.addEventListener('click', function () { el.printDialog.close(); });
+    el.printConfirm.addEventListener('click', printSheet);
+    el.batchClose.addEventListener('click', function () { el.batchDialog.close(); });
+    el.batchCancel.addEventListener('click', function () { el.batchDialog.close(); });
+    el.batchGenerate.addEventListener('click', generateBatch);
+    el.batchPrev.addEventListener('click', function () { moveBatchPage(-1); });
+    el.batchNext.addEventListener('click', function () { moveBatchPage(1); });
+    el.batchDownload.addEventListener('click', downloadBatch);
+    el.batchCount.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') generateBatch();
+    });
     el.quizStart.addEventListener('click', startQuiz);
     el.quizModeSelf.addEventListener('click', showQuizSetup);
     el.quizModeRace.addEventListener('click', showRaceSetup);
@@ -843,6 +1032,23 @@
       metrics: $('metrics'),
       paper: $('paper'),
       actions: $('actionbar-buttons'),
+      printDialog: $('print-dialog'),
+      printClose: $('print-close'),
+      printCancel: $('print-cancel'),
+      printConfirm: $('print-confirm'),
+      printColumns: $('print-columns'),
+      printFontSize: $('print-font-size'),
+      printAnswers: $('print-answers'),
+      batchDialog: $('batch-dialog'),
+      batchClose: $('batch-close'),
+      batchCancel: $('batch-cancel'),
+      batchCount: $('batch-count'),
+      batchGenerate: $('batch-generate'),
+      batchPosition: $('batch-position'),
+      batchPrev: $('batch-prev'),
+      batchNext: $('batch-next'),
+      batchPreview: $('batch-preview'),
+      batchDownload: $('batch-download'),
       quizDialog: $('quiz-dialog'),
       quizTitle: $('quiz-title'),
       quizSubtitle: $('quiz-subtitle'),
@@ -889,9 +1095,11 @@
     };
 
     el.engineVersion.textContent = '引擎 v' + ENGINE.VERSION;
-    el.actionHint.textContent = '在线自测支持自定义时长，也可以挑战小对手。';
+    el.actionHint.textContent = '可打印当前试卷、自测或批量生成多套题。';
 
     state.modules.quiz = { run: startQuizWithSheet };
+    state.modules.print = { run: openPrintDialog };
+    state.modules.batch = { run: openBatchDialog };
     applyParamsToControls(ENGINE.DEFAULT_PARAMS);
     buildActionBar();
     bind();
@@ -902,7 +1110,7 @@
       '· FQ.getSheet() 取当前题目（含 params / questions / seed / stats）\n' +
       '· FQ.setParams({ maxValue: 20, types: ["arith"] }) 改参数并重新出题\n' +
       '· 在线自测已接入「开始自测」模块入口\n' +
-      '· FQ.registerModule("print", { run(sheet) { /* 待实现 */ } }) 接入预留模块\n' +
+      '· FQ.registerModule("print", { run(sheet) { ... } }) 可替换默认打印处理\n' +
       '· FQ.on("sheet:generated", sheet => {}) 监听重新出题'
     );
   }

@@ -1,6 +1,6 @@
 # 四则运算出题工作台
 
-小学二年级四则运算出题工具，包含可复现出题引擎、在线限时自测，以及打印和批量生成的预留接口。
+小学二年级四则运算出题工具，包含可复现出题引擎、在线限时自测、试卷打印和批量生成。
 
 ## 快速开始
 
@@ -22,17 +22,9 @@ file:///D:/DSH_TEST/four_fundamental_oprations/index.html
 - **可复现**：同参数 + 同种子 → 完全相同的一套题
 - **在线自测**：先选择“在线自测”后再设置 1–180 分钟时长（默认 5 分钟）；答案仅在交卷后统一判分并显示正确答案，题目列数跟随预览设置并响应屏幕宽度，最近 10 次成绩（含时长）保存在当前浏览器
 - **小对手竞速**：固定 10 题、限时 2 分钟；逐题作答，答错需重试，全部答对后比较用时。可挑战做题龟、做题龙、做题神，小对手速度按难度浮动，并随机错 0–2 题后订正
-- **预留接口**：打印和批量生成按钮尚未实现
-
-## 后续可实现模块（当前仅留接口）
-
-| 模块 | 计划内容 | 接口 |
-| --- | --- | --- |
-| 打印试卷 | A4 分页版式、答案独页、字号与列数打印控制 | `FQ.registerModule('print', { run(sheet) {} })` |
-| 批量生成 | 一次 N 套、页面内切换、打包 ZIP 下载 | `FQ.registerModule('batch', { run(sheet) {} })` |
-
-> `styles.css` 末尾那段 `@media print` 只是为了浏览器打印时别把工具栏打进去，
-> 属于临时规则，正式版式实现后应替换。
+- **试卷打印**：选择 2 / 3 / 4 列、题目字号（12–24 pt）及是否附答案；答案单独分页。使用浏览器打印对话框，可打印或另存为 PDF
+- **批量生成**：一次生成 1–20 套，沿用当前参数并从当前种子递增；支持逐套预览，下载 ZIP（每套为独立 HTML 试卷，含单独分页的答案，可离线打开和打印）
+- **操作区布局**：打印、自测和批量操作集中在题目预览下方，弹窗在窄屏下也可滚动使用
 
 ## 出题硬约束
 
@@ -52,12 +44,14 @@ file:///D:/DSH_TEST/four_fundamental_oprations/index.html
 index.html                ← 构建产物：单文件成品，双击即用（不要直接改）
 src/engine.js             ← 出题引擎（纯逻辑，浏览器 + Node 双端可用）
 src/race.js               ← 小对手竞速节奏与胜负判定
-src/app.js                ← 界面层：参数面板、题目渲染、预留模块接口、事件总线
+src/exports.js            ← A4 打印文档与无依赖 ZIP 生成
+src/app.js                ← 界面层：参数面板、题目渲染、模块接线、事件总线
 src/styles.css            ← 样式
 src/index.template.html   ← HTML 骨架（含注入标记）
 build.mjs                 ← 把 src/ 内联进 index.html
 tools/verify-engine.cjs   ← 引擎约束验证（6467 项断言）
 tools/verify-race.cjs     ← 小对手竞速节奏与胜负验证
+tools/verify-export.cjs   ← 打印文档与 ZIP 导出验证
 tools/check-page.cjs      ← 模板与脚本的接线自检
 tools/dom-smoke.cjs       ← 真实浏览器渲染结果自检
 ```
@@ -70,7 +64,7 @@ npm run build      # 重新构建 index.html
 npm run check      # 验证 + 接线自检 + 构建（改完源码跑这个）
 ```
 
-`npm run check` 会同时验证对手难度速度、随机错题与比赛胜负判定。
+`npm run check` 会验证出题约束、竞速规则、打印 / ZIP 导出及页面接线，然后重新构建单文件页面。
 
 改界面请改 `src/` 下的源码，然后 `npm run check` 重新生成 `index.html`。
 
@@ -91,7 +85,7 @@ FQ.getParams()       // 当前参数
 FQ.setParams({ maxValue: 20, types: ['arith'] })   // 改参数并重新出题
 FQ.regenerate()      // 按当前界面参数重新出题
 FQ.on('sheet:generated', sheet => {})              // 重新出题时回调
-FQ.registerModule('print', { run(sheet) { /* 待实现 */ } })
+FQ.registerModule('print', { run(sheet) { /* 自定义打印行为 */ } })
 ```
 
 `questions[i]` 的字段：
@@ -109,8 +103,8 @@ FQ.registerModule('print', { run(sheet) { /* 待实现 */ } })
 | `display` | 题面文本，如 `(12 + 8) × 3 = □` |
 | `solution` | 含答案的完整等式，如 `(12 + 8) × 3 = 60` |
 
-> 打印模块可直接用 `tokens` 做分列排版；自测模块可用 `answer` 判分；
-> 批量模块换 `params.seed` 反复调 `FQ.engine.generateSheet` 即可。
+> 默认打印实现使用题目展示文本生成 A4 试卷；批量实现从当前参数和种子生成连续种子题集，
+> 并将独立 HTML 试卷写入 ZIP。也可通过 `FQ.registerModule` 替换任一模块行为。
 
 ## 验证情况
 

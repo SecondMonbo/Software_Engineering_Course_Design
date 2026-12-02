@@ -37,7 +37,7 @@ body {
 .shell {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 22px 22px 104px;
+  padding: 22px 22px 28px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -200,14 +200,17 @@ body {
 .btn--ghost { padding: 7px 11px; white-space: nowrap; }
 
 .btn--module {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
+  gap: 3px 7px;
+  min-width: 0;
+  padding: 8px 10px;
   text-align: left;
 }
 
-.btn--module small { color: var(--muted); font-size: 11.5px; }
+.module-button__title { color: var(--ink-2); font-weight: 600; }
+.btn--module small { grid-column: 1 / -1; color: var(--muted); font-size: 11px; line-height: 1.4; }
 
 .badge {
   font-style: normal;
@@ -338,31 +341,32 @@ body {
   vertical-align: -4px;
 }
 
-/* ------------------------------ 底部操作条 ------------------------------ */
-.actionbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
+/* ----------------------------- 试卷操作区 ----------------------------- */
+.module-toolbar {
+  display: grid;
+  grid-template-columns: minmax(180px, .75fr) minmax(0, 1.5fr);
   align-items: center;
-  justify-content: space-between;
   gap: 14px;
-  flex-wrap: wrap;
-  padding: 10px 22px;
-  background: rgba(255, 255, 255, .95);
-  border-top: 1px solid var(--line);
-  backdrop-filter: blur(6px);
+  margin-top: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: #fffaf3;
 }
 
-.actionbar__hint { font-size: 12px; color: var(--muted); }
-.actionbar__buttons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.module-toolbar__copy strong { color: var(--ink-2); font-size: 13px; }
+.module-toolbar__copy .hint { margin-top: 2px; }
+.actionbar__buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
 
 /* ------------------------------- 提示条 ------------------------------- */
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 88px;
+  bottom: 24px;
   z-index: 50;
   max-width: min(720px, 92vw);
   padding: 10px 16px;
@@ -382,6 +386,47 @@ body {
 .toast--warn { background: #8a5a12; }
 .toast--error { background: #9b2c2c; }
 .toast--ok { background: #17603a; }
+
+/* --------------------------- 打印与批量弹窗 --------------------------- */
+.tool-dialog {
+  width: min(560px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(88vh, 760px);
+  padding: 22px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(16, 24, 40, .25);
+}
+
+.tool-dialog::backdrop { background: rgba(25, 35, 50, .48); }
+.tool-dialog[open] { display: flex; flex-direction: column; gap: 14px; }
+.tool-dialog [hidden] { display: none !important; }
+.tool-dialog__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.tool-dialog__head h2 { margin: 0 0 4px; color: #39364e; font-size: 19px; }
+.tool-dialog__head .hint { max-width: 390px; }
+.tool-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tool-dialog__check { align-self: flex-start; }
+.tool-dialog__actions { display: flex; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+.batch-dialog { width: min(720px, calc(100vw - 28px)); }
+.batch-controls { display: flex; align-items: flex-end; gap: 10px; }
+.batch-controls .field { width: min(220px, 60%); }
+.batch-preview__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.batch-preview__toolbar strong { color: var(--ink-2); font-size: 13px; }
+.batch-preview {
+  min-height: 120px;
+  max-height: min(38vh, 320px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fffefa;
+}
+.batch-preview__meta { margin: 0 0 8px; color: var(--muted); font-size: 12px; }
+.batch-preview__questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 16px; margin: 0; padding-left: 27px; }
+.batch-preview__questions li { padding: 3px 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.batch-preview__warning { margin: 8px 0 0; color: var(--warn); font-size: 12px; }
 
 /* ------------------------------- 在线自测 ------------------------------- */
 .quiz-dialog {
@@ -623,14 +668,6 @@ body {
 
 .metric--ok { background: var(--ok-bg); border-color: var(--ok-line); }
 .metric--bad { background: #fff0eb; border-color: #efc7b9; }
-
-.actionbar {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  background: rgba(255, 250, 243, .96);
-  border-color: #efdfce;
-  box-shadow: 0 -5px 20px rgba(112, 80, 48, .05);
-}
 
 .toast { border-radius: 14px; }
 .toast--warn { background: #86571b; }
@@ -939,13 +976,19 @@ body {
   .panel { position: static; }
   .paper__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .quiz-questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .module-toolbar { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 620px) {
-  .shell { padding: 16px 14px 132px; }
+  .shell { padding: 16px 14px 24px; }
   .paper__grid { grid-template-columns: 1fr; }
-  .actionbar { padding: 10px 14px; }
+  .actionbar__buttons { grid-template-columns: 1fr; }
+  .module-toolbar { padding: 12px; }
   .quiz-dialog { padding: 16px; }
+  .tool-dialog { padding: 16px; }
+  .tool-form-grid, .batch-preview__questions { grid-template-columns: 1fr; }
+  .batch-controls { align-items: stretch; flex-direction: column; }
+  .batch-controls .field { width: 100%; }
   .quiz-mode-select { grid-template-columns: 1fr; }
   .quiz-mode-card { min-height: 142px; }
   .race-setup { padding: 13px; }
@@ -959,10 +1002,8 @@ body {
   .quiz-question { gap: 7px; }
 }
 
-/* 临时规则：正式 A4 分页与答案页属于「打印试卷」预留模块，此处只保证浏览器打印时
-   不把工具栏打进去。实现打印模块后可替换本段。 */
 @media print {
-  .topbar__meta, .panel, .actionbar, .stage__tools, .hint, .toast, .contracts, .quiz-dialog { display: none !important; }
+  .topbar__meta, .panel, .module-toolbar, .stage__tools, .hint, .toast, .contracts, .quiz-dialog, .tool-dialog { display: none !important; }
   body { background: #fff; }
   .shell { padding: 0; max-width: none; }
   .card { border: 0; box-shadow: none; padding: 0; }

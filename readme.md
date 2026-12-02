@@ -14,7 +14,7 @@
 
 ```powershell
 Set-Location "D:\DSH_TEST\软件工程\Software_Engineering_Course_Design"
-python .\backend\server.py --host 0.0.0.0 --port: 8000
+python .\backend\server.py --host 0.0.0.0 --port 8000
 ```
 
 然后在浏览器打开 <http://127.0.0.1:8000/>。主页从 API 读取成员和项目数据；若直接打开 HTML 文件或 API 暂不可用，则显示页面内置内容。

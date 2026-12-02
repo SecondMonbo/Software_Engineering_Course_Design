@@ -81,12 +81,13 @@ check(!/metric--bad/.test(html), '不应出现失败的校验指标');
 // ---- 顶栏与模块入口 ----
 check(/引擎 v0\.1\.0/.test(html), '应显示引擎版本号');
 const moduleButtons = count(/data-module="/g);
-check(moduleButtons === 3, '底部应有 3 个模块按钮', '实际 ' + moduleButtons + ' 个');
+check(moduleButtons === 3, '试卷操作区应有 3 个模块按钮', '实际 ' + moduleButtons + ' 个');
 ['print', 'quiz', 'batch'].forEach((k) => {
   check(html.includes('data-module="' + k + '"'), '应存在模块按钮：' + k);
 });
-check(count(/>已接入</g) === 1, '自测按钮应标记为「已接入」');
-check(count(/>预留</g) === 2, '打印和批量按钮应标记为「预留」');
+check(count(/>已接入</g) === 3, '打印、自测和批量按钮都应标记为「已接入」');
+check(/id="print-dialog"/.test(html), '应存在打印设置对话框');
+check(/id="batch-dialog"/.test(html), '应存在批量生成对话框');
 check(/id="quiz-dialog"/.test(html), '应存在在线自测对话框');
 check(/id="quiz-duration"[^>]*min="1"[^>]*max="180"[^>]*value="5"/.test(html),
       '自测时长应可设置为 1–180 分钟，默认 5 分钟');

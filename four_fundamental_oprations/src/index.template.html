@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>四则运算出题工作台 · 二年级</title>
-<meta name="description" content="小学二年级四则运算出题工作台：100 以内加减 + 表内乘除，可复现种子、同套去重，支持在线限时自测。">
+<meta name="description" content="小学二年级四则运算出题工作台：可复现出题、在线限时自测、打印试卷与批量生成。">
 <style>
 /* @inject:styles */
 </style>
@@ -81,10 +81,10 @@
       <p class="hint">同一组参数 + 同一种子 = 完全相同的一套题，可复现、可存档。</p>
 
       <details class="contracts">
-        <summary>预留接口说明</summary>
-        <pre>// 打印 / 批量仍为预留接口；在线自测已接入
-FQ.registerModule("print", { run(sheet) { /* A4 版式 + 答案页 */ } });
-FQ.registerModule("batch", { run(sheet) { /* N 套 + 打包导出 */ } });
+        <summary>开发者接口</summary>
+        <pre>// 打印、批量与在线自测均通过模块接口接入
+FQ.registerModule("print", { run(sheet) { /* 打开打印设置 */ } });
+FQ.registerModule("batch", { run(sheet) { /* 批量生成并下载 ZIP */ } });
 
 // sheet = { seed, params, questions, stats, warnings }
 // questions[i] = { index, type, tokens, slot, result,
@@ -116,20 +116,80 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
 
       <div class="paper" id="paper"></div>
 
-      <p class="hint">
-        当前为屏幕预览：A4 分页、答案独页、字号与列数的打印版式属于「打印试卷」预留模块，尚未实现。
-      </p>
+      <section class="module-toolbar" aria-label="试卷操作">
+        <div class="module-toolbar__copy">
+          <strong>题目已准备好</strong>
+          <p class="hint" id="actionbar-hint">可打印当前试卷、自测或批量生成多套题。</p>
+        </div>
+        <div class="actionbar__buttons" id="actionbar-buttons"></div>
+      </section>
     </section>
 
   </main>
 </div>
 
-<footer class="actionbar">
-  <div class="actionbar__hint" id="actionbar-hint">加载中…</div>
-  <div class="actionbar__buttons" id="actionbar-buttons"></div>
-</footer>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="tool-dialog" id="print-dialog" aria-labelledby="print-title">
+  <div class="tool-dialog__head">
+    <div>
+      <h2 id="print-title">打印试卷</h2>
+      <p class="hint">按 A4 页面排版。打印时可在浏览器中选择打印机或另存为 PDF。</p>
+    </div>
+    <button class="btn btn--ghost" id="print-close" type="button" aria-label="关闭打印设置">关闭</button>
+  </div>
+  <div class="tool-form-grid">
+    <label class="field">
+      <span class="field__label">试卷列数</span>
+      <select id="print-columns">
+        <option value="2">2 列</option>
+        <option value="3" selected>3 列</option>
+        <option value="4">4 列</option>
+      </select>
+    </label>
+    <label class="field">
+      <span class="field__label">题目字号 <em>（12–24 pt）</em></span>
+      <input id="print-font-size" type="number" min="12" max="24" step="1" value="16">
+    </label>
+  </div>
+  <label class="check tool-dialog__check">
+    <input id="print-answers" type="checkbox" checked>
+    <span>附上单独分页的参考答案</span>
+  </label>
+  <div class="tool-dialog__actions">
+    <button class="btn" id="print-cancel" type="button">取消</button>
+    <button class="btn btn--primary" id="print-confirm" type="button">打开打印预览</button>
+  </div>
+</dialog>
+
+<dialog class="tool-dialog batch-dialog" id="batch-dialog" aria-labelledby="batch-title">
+  <div class="tool-dialog__head">
+    <div>
+      <h2 id="batch-title">批量生成试卷</h2>
+      <p class="hint">从当前题目种子开始依次生成；ZIP 内每套试卷均含独立答案页。</p>
+    </div>
+    <button class="btn btn--ghost" id="batch-close" type="button" aria-label="关闭批量生成">关闭</button>
+  </div>
+  <div class="batch-controls">
+    <label class="field" for="batch-count">
+      <span class="field__label">生成套数 <em>（1–20 套）</em></span>
+      <input id="batch-count" type="number" min="1" max="20" step="1" value="5">
+    </label>
+    <button class="btn btn--primary" id="batch-generate" type="button">生成试卷</button>
+  </div>
+  <div class="batch-preview__toolbar">
+    <button class="btn btn--ghost" id="batch-prev" type="button" disabled>上一套</button>
+    <strong id="batch-position" aria-live="polite">尚未生成</strong>
+    <button class="btn btn--ghost" id="batch-next" type="button" disabled>下一套</button>
+  </div>
+  <div class="batch-preview" id="batch-preview" aria-live="polite">
+    <p class="hint">设置套数后点击“生成试卷”，可逐套预览并下载 ZIP。</p>
+  </div>
+  <div class="tool-dialog__actions">
+    <button class="btn" id="batch-cancel" type="button">关闭</button>
+    <button class="btn btn--primary" id="batch-download" type="button" disabled>下载 ZIP</button>
+  </div>
+</dialog>
 
 <dialog class="quiz-dialog" id="quiz-dialog" aria-labelledby="quiz-title">
   <div class="quiz-dialog__head">
@@ -252,6 +312,9 @@ FQ.on("sheet:generated", cb);     // 重新出题时回调</pre>
 </script>
 <script>
 /* @inject:race */
+</script>
+<script>
+/* @inject:exports */
 </script>
 <script>
 /* @inject:app */

@@ -56,8 +56,10 @@ check(!/@inject:/.test(built), 'index.html 中不应残留注入标记');
 check(built.includes('四则运算出题引擎'), 'index.html 应内联引擎脚本');
 check(built.includes('固定题量限时竞速'), 'index.html 应内联竞速逻辑');
 check(built.includes('出题工作台界面层'), 'index.html 应内联界面脚本');
-check((built.match(/<script/g) || []).length === 3, 'index.html 应只有 3 个内联 script 块');
-check((built.match(/<style/g) || []).length === 1, 'index.html 应只有 1 个内联 style 块');
+check(built.includes('试卷打印与批量导出工具'), 'index.html 应内联打印与批量导出工具');
+check((built.match(/<script/g) || []).length === 4, 'index.html 应有 4 个内联 script 块');
+const markupWithoutScripts = built.replace(/<script[\s\S]*?<\/script>/gi, '');
+check((markupWithoutScripts.match(/<style/g) || []).length === 1, 'index.html 应只有 1 个内联 style 块');
 check(!/<script[^>]+src=/.test(built), 'index.html 不应引用外部脚本（零依赖）');
 check(!/<link[^>]+href=/.test(built), 'index.html 不应引用外部样式（零依赖）');
 check(!/https?:\/\//.test(built), 'index.html 不应包含外部网络地址');
@@ -72,12 +74,17 @@ check(['做题龟', '做题龙', '做题神'].every((name) => template.includes(
 check(['turtle', 'dragon', 'god'].every((difficulty) => race.includes(difficulty)),
   '竞速逻辑应支持三种对手难度');
 
-// 5) 预留接口是否齐备
+// 5) 模块入口与导出界面是否齐备
 ['print', 'quiz', 'batch'].forEach((key) => {
   check(app.includes(`key: '${key}'`), `预留模块「${key}」应已声明`);
 });
 check(/registerModule: registerModule/.test(app), 'FQ.registerModule 应对外暴露');
 check(/window\.FQ = FQ/.test(app), '应挂载 window.FQ');
+check(/state\.modules\.print = \{ run: openPrintDialog \}/.test(app), '打印模块应接入打印设置');
+check(/state\.modules\.batch = \{ run: openBatchDialog \}/.test(app), '批量模块应接入批量生成界面');
+['print-dialog', 'print-confirm', 'batch-dialog', 'batch-generate', 'batch-download'].forEach((id) => {
+  check(templateIds.has(id), `模板应提供 ${id} 控件`);
+});
 
 console.log('页面接线自检');
 console.log('通过断言：' + passed);

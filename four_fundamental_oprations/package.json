@@ -6,7 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "build": "node build.mjs",
-    "verify": "node tools/verify-engine.cjs && node tools/verify-race.cjs",
-    "check": "node tools/verify-engine.cjs && node tools/verify-race.cjs && node build.mjs && node tools/check-page.cjs"
+    "verify": "node tools/verify-engine.cjs && node tools/verify-race.cjs && node tools/verify-export.cjs",
+    "check": "node tools/verify-engine.cjs && node tools/verify-race.cjs && node tools/verify-export.cjs && node build.mjs && node tools/check-page.cjs"
   }
 }
