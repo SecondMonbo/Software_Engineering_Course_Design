@@ -224,7 +224,7 @@
           <p>输入本地文件夹或 GitHub 仓库链接，递归统计 35+ 种语言的代码行 / 注释行 / 空行，并支持函数级统计与 JSON、TXT、DOCX 结果导出。</p>
         </div>
         <div class="proj-actions">
-          <a class="btn btn-primary" href="../code_count/run_gui.bat" download>获取启动器</a>
+          <a class="btn btn-primary" href="../Software_Engineering_Course_Design/code_count/run_gui.bat" download>获取启动器</a>
           <button class="btn btn-ghost" id="copy-cmd" type="button">复制运行命令</button>
         </div>
         <p class="proj-note">
@@ -242,7 +242,7 @@
           <p>面向小学二年级的出题工具：口算填空、脱式混合运算、求未知数三种题型，参数面板可调题量、数值上限与括号，同参数同种子可复现同一套题。</p>
         </div>
         <div class="proj-actions">
-          <a class="btn btn-primary" href="../four_fundamental_oprations/index.html">打开运行 →</a>
+          <a class="btn btn-primary" href="../Software_Engineering_Course_Design/four_fundamental_oprations/index.html">打开运行 →</a>
         </div>
       </article>
 
@@ -255,7 +255,7 @@
           <p>同时掷出两颗骰子，点数之和正好等于 7 即为获胜。页面实时统计已掷次数、命中次数与命中率，配有流畅的掷骰动画。</p>
         </div>
         <div class="proj-actions">
-          <a class="btn btn-primary" href="../throw_dice/index.html">打开运行 →</a>
+          <a class="btn btn-primary" href="../Software_Engineering_Course_Design/throw_dice/index.html">打开运行 →</a>
         </div>
       </article>
 
@@ -272,127 +272,25 @@
 
 <script>
   // 复制代码量统计工具的运行命令
-  function createElement(tag, className, text) {
-    var element = document.createElement(tag);
-    if (className) element.className = className;
-    if (text !== undefined) element.textContent = text;
-    return element;
-  }
-
-  function renderMembers(members) {
-    var container = document.querySelector('.members');
-    container.replaceChildren();
-    members.forEach(function (member) {
-      var card = createElement('article', 'member reveal');
-      card.appendChild(createElement('div', 'avatar', member.name.charAt(0)));
-      card.appendChild(createElement('h3', '', member.name));
-      card.appendChild(createElement('p', 'role', 'TEAM MEMBER'));
-
-      var details = createElement('dl');
-      [
-        ['学号', member.student_id],
-        ['专业', member.major]
-      ].forEach(function (item) {
-        var row = createElement('div');
-        row.appendChild(createElement('dt', '', item[0]));
-        row.appendChild(createElement('dd', '', item[1]));
-        details.appendChild(row);
-      });
-      card.appendChild(details);
-      container.appendChild(card);
-      revealObserver.observe(card);
+  document.getElementById('copy-cmd').addEventListener('click', function () {
+    var cmd = 'python code_counter_ui.py';
+    var btn = this;
+    navigator.clipboard.writeText(cmd).then(function () {
+      btn.textContent = '已复制 ✓';
+      setTimeout(function () { btn.textContent = '复制运行命令'; }, 1600);
     });
-  }
-
-  function renderProjects(projects) {
-    var container = document.querySelector('.projects');
-    container.replaceChildren();
-    projects.forEach(function (project) {
-      var card = createElement('article', 'project reveal');
-      card.appendChild(createElement('div', 'proj-icon ' + project.icon_class, project.icon));
-
-      var content = createElement('div');
-      content.appendChild(createElement('h3', '', project.title));
-      var tags = createElement('div', 'tags');
-      project.tags.forEach(function (tag) {
-        tags.appendChild(createElement('span', 'tag', tag));
-      });
-      content.appendChild(tags);
-      content.appendChild(createElement('p', '', project.description));
-      card.appendChild(content);
-
-      var actions = createElement('div', 'proj-actions');
-      project.actions.forEach(function (action) {
-        if (action.type === 'copy') {
-          var button = createElement('button', 'btn btn-ghost', action.label);
-          button.type = 'button';
-          button.addEventListener('click', async function () {
-            try {
-              await navigator.clipboard.writeText(action.command);
-              button.textContent = '已复制 ✓';
-              window.setTimeout(function () { button.textContent = action.label; }, 1600);
-            } catch (error) {
-              button.textContent = '复制失败';
-              console.error('无法复制运行命令：', error);
-            }
-          });
-          actions.appendChild(button);
-          return;
-        }
-
-        var link = createElement('a', 'btn btn-primary', action.label);
-        link.href = action.href;
-        if (action.download) link.setAttribute('download', '');
-        actions.appendChild(link);
-      });
-      card.appendChild(actions);
-
-      if (project.note) {
-        var note = createElement('p', 'proj-note');
-        project.note.forEach(function (part) {
-          note.appendChild(part.code
-            ? createElement('code', '', part.code)
-            : document.createTextNode(part.text || ''));
-        });
-        card.appendChild(note);
-      }
-
-      container.appendChild(card);
-      revealObserver.observe(card);
-    });
-  }
-
-  async function loadHomepageData() {
-    try {
-      var responses = await Promise.all([
-        fetch('/api/members'),
-        fetch('/api/projects')
-      ]);
-      if (responses.some(function (response) { return !response.ok; })) {
-        throw new Error('主页 API 返回错误状态');
-      }
-      var data = await Promise.all(responses.map(function (response) { return response.json(); }));
-      if (!Array.isArray(data[0]) || !Array.isArray(data[1])) {
-        throw new Error('主页 API 返回了无效的数据格式');
-      }
-      renderMembers(data[0]);
-      renderProjects(data[1]);
-    } catch (error) {
-      console.error('无法加载主页 API 数据，继续显示页面内置内容：', error);
-    }
-  }
+  });
 
   // 滚动进入视口时的淡入动画
-  var revealObserver = new IntersectionObserver(function (entries) {
+  var observer = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
       if (entry.isIntersecting) {
         entry.target.classList.add('show');
-        revealObserver.unobserve(entry.target);
+        observer.unobserve(entry.target);
       }
     });
   }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
-  loadHomepageData();
+  document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
 </script>
 
 </body>
