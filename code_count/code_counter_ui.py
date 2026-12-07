@@ -230,9 +230,9 @@ def main() -> None:
     export_format = ttk.Combobox(
         footer,
         textvariable=export_format_var,
-        values=("JSON", "TXT", "DOCX"),
+        values=("JSON", "TXT", "DOCX", "HTML"),
         state="readonly",
-        width=7,
+        width=8,
     )
     export_format.pack(side="right", padx=(8, 0))
 
